@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><title>Pong With Lasers · Build 04</title>
+<meta charset="utf-8"><title>Pong With Lasers · Build 05</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#060c12">
 <style>
@@ -21,11 +21,11 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 #primary:before,#primary:after{content:"";position:absolute;top:42%;width:1.4cqw;height:1.4cqw;background:#6d330e;box-shadow:0 .45cqw #ffc165}
 #primary:before{left:6%}#primary:after{right:6%}
 #guide{position:absolute;top:71.8%;width:85%;left:7.5%;display:flex;align-items:flex-start;justify-content:center;line-height:1.45}
-#guide div{width:33.333%;font-size:3.1cqw;font-weight:bold;letter-spacing:.06em;color:#eef6f7}
+#guide div{width:46%;font-size:3.1cqw;font-weight:bold;letter-spacing:.06em;color:#eef6f7}
 #guide small{font-size:2.65cqw;color:#a2b7c0;display:block;letter-spacing:0;font-weight:500}
 #guide span{display:block;color:#4ee6e0;font-size:5.1cqw;line-height:1.4;margin-bottom:1cqw;height:7.2cqw}
 #guide div:nth-child(2) span{color:#ffac46}
-#guide div:last-child span{color:#83fdbc}
+
 #guide div+div{border-left:1px solid #243440}
 #guide.touch span{display:flex;align-items:center;justify-content:center}
 #guide svg{height:8cqw;width:11cqw;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:square}
@@ -35,8 +35,8 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 #pause{position:absolute;top:0;right:1.5%;width:max(44px,14%);height:max(44px,9%);color:#d9edee;font:900 4cqw monospace;text-shadow:0 1px 4px black}
 #menu.paused #guide{display:none}
 #menu.paused #settings{top:18%}
-#menu.paused #primary{top:73%}
-#menu.paused #summary{top:68.5%;font-size:2.7cqw;letter-spacing:.02em}
+#menu.paused #primary{top:66%}
+#menu.paused #summary{top:76%;font-size:2.7cqw;letter-spacing:.02em}
 #legend{position:absolute;top:34%;left:11%;width:78%;text-align:left;font-size:3cqw;line-height:1.5;color:#d0dee5}
 #legend div{height:6.35cqw;display:flex;align-items:center;gap:2.5cqw}
 #legend canvas{width:5.5cqw;height:5.5cqw}
@@ -62,8 +62,8 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 #legend nav{display:flex;gap:1.1cqw;margin-bottom:1.1cqw}
 #legend button{flex:1;padding:2.2cqw 0;color:#a0afb9;background:#0e1922;font-size:2.8cqw;border:1px solid #244555}
 #legend button.on{color:#66fff2;background:#143639;border-color:#439da3}
-#legend div{height:5.65cqw;font-size:2.92cqw;gap:2cqw}
-#legend p{font-size:2.9cqw;color:#9db6c5;line-height:1.5}
+#legend div{height:7.9cqw;font-size:3.1cqw;gap:2.5cqw;border-bottom:1px solid #142530}
+
 #legend canvas{width:4.8cqw;height:4.8cqw}
 
 
@@ -71,10 +71,34 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 #pause:after{content:'';position:absolute;inset:-4px}
 #menu.title #summary,#menu.queue #summary{top:46.6%}
 #menu.title #primary,#menu.queue #primary{top:51%;height:7.2%}
-#menu.title #solo,#multi{position:absolute;width:53%;left:23.5%;height:6.6%;top:67.5%}
-#multi{top:59.6%;font-size:3.8cqw;letter-spacing:.075em;background:#104147;color:#78fff2;border:1px solid #42bdb9;box-shadow:inset 0 -3px #062124}
+#menu.title #solo,#multi{position:absolute;width:53%;left:23.5%;height:6.6%;top:70.2%}
+#multi{top:57.1%;font-size:3.8cqw;letter-spacing:.075em;background:#104147;color:#78fff2;border:1px solid #42bdb9;box-shadow:inset 0 -3px #062124}
 #multi:hover{background:#12575e}
-#menu.title #guide{top:75.4%}
+#menu.title #primary{top:50%;height:6.5%}
+#menu.title #guide{top:77.8%;width:78%;left:11%}
+#menu.title #guide div{display:grid;grid-template-columns:46% auto;text-align:left;height:9cqw;line-height:1.3}
+#menu.title #guide span{grid-row:1/3;align-self:center;display:flex;justify-content:center;align-items:center;font-size:3.7cqw;margin:0}
+#menu.title #guide small{font-size:2.6cqw}
+#menu.title #guide svg{width:9cqw;height:7.2cqw}
+#menu.title #solo,#invite,#multi{height:5.95%;font-size:3.5cqw}
+#invite{position:absolute;left:23.5%;top:63.65%;width:53%;background:#102e38;color:#7cf9f2;border:1px solid #397983;box-shadow:inset 0 -3px #07121a;letter-spacing:.075em}
+#invite:hover{background:#12515a}
+#menu.title #solo{color:#c3d4e2;border-color:#37515f;background:#101e28}
+#inviteActions{position:absolute;top:51%;left:14%;width:72%;display:flex;gap:2cqw;justify-content:center;pointer-events:auto}
+#inviteActions button{color:#73fff6;background:#103138;border:1px solid #418881;height:12cqw;min-width:31cqw;font-size:3.35cqw;letter-spacing:.06em}
+#inviteActions button:only-child{width:52cqw}
+#linkField{position:absolute;top:68%;left:13%;width:74%;padding:2cqw;pointer-events:auto;user-select:text;-webkit-user-select:text;border:1px solid #4f6972;background:#122632;color:#d7ebee;font:16px monospace}
+#menu.sharing #primary{top:75%;height:6.3%}
+#menu.sharing #guide{top:59%}
+#menu.joining #solo{top:61%}
+#menu.joining #guide{top:70%}
+#menu.finished.online #guide{display:none}
+#menu.finished.online #summary{font-size:3.4cqw;letter-spacing:.04em}
+#menu.finished.online #primary{font-size:4.1cqw}
+#primary:disabled{cursor:default;filter:grayscale(.8);opacity:.72}
+#menu.paused.online #quit{color:#ffab83;border-color:#784737}
+#legend button{min-height:10cqw;font-size:3.1cqw}
+
 #menu.queue #summary{font-size:3cqw;letter-spacing:.06em;color:#67f7ef}
 #menu.queue #guide{top:61%;width:70%;left:15%;font-size:3.2cqw;line-height:1.6;color:#bbced8}
 #menu.queue #primary{font-size:4cqw}
@@ -85,9 +109,12 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 <canvas id="screen" aria-label="Pong With Lasers. Cyan defends the bottom goal. Return the final puck to score."></canvas>
 <button id="pause" hidden aria-label="Pause match">PAUSE</button>
 <div id="menu">
-<div id="summary">BUILD 04 / FIRST TO 5</div>
+<div id="summary" aria-live="polite">BUILD 05 / FIRST TO 5</div>
 <button id="primary">EXHIBITION</button>
 <button id="multi">MULTIPLAYER</button>
+<button id="invite" hidden>INVITE FRIEND</button>
+<div id="inviteActions" hidden><button id="copyLink">COPY LINK</button><button id="shareLink">SHARE</button></div>
+<input id="linkField" aria-label="Private match link" readonly hidden>
 <button id="solo">SOLO RUN</button>
 <div id="draft" hidden><small id="stage"></small><h2 id="enemy"></h2><div id="mission"></div>
 <div id="choices"></div><div id="loadout"></div><button id="back">MAIN MENU</button></div>
@@ -393,7 +420,7 @@ class Match{
   }
   random(){this.seed=(Math.imul(1664525,this.seed)+1013904223)>>>0;return this.seed/4294967296}
   ball(x,y,speed,angle,dir,owner=-1){
-    let b={x,y,speed,owner,id:++this.serial,leg:++this.serial,trait:'',age:0,highlight:0,
+    let b={x,y,speed,owner,id:++this.serial,leg:++this.serial,trait:'',swirl:false,age:0,highlight:0,
       probe:{},event:{},trail:new Float32Array(20),ptr:0,through:false};
     for(let j=0;j<20;j+=2){b.trail[j]=x;b.trail[j+1]=y}
     launch(b,angle,dir);this.balls.push(b);return b;
@@ -529,7 +556,8 @@ class Match{
     }else if(type==='minus'){
       this.detonate(b);
     }else if(type==='speed'){b.speed=Math.min(TOP_SPEED,b.speed*1.14);launch(b,b.angle,b.dir)}
-    else if(type==='mine'||type==='fireball'||type==='swerve'){b.trait=type;b.age=0}
+    else if(type==='swerve')b.swirl=true;
+    else if(type==='mine'||type==='fireball')b.trait=type;
     else if(p){
       if(isWeapon(type))p.queue.push(type);
       if(type==='repair'){weld(p,this.balls);this.emit('weld',p.x,p.y,p.side)}
@@ -697,9 +725,9 @@ class Match{
       b.trail[b.ptr]=b.x;b.trail[b.ptr+1]=b.y;b.ptr=(b.ptr+2)%20;
       b.highlight=Math.max(0,b.highlight-DT);
       if(b.y>82&&b.y<350)b.burned=undefined;
-      if(b.trait==='swerve'){
-        b.age+=DT;if(b.age>=3)b.trait='';
-        let base=b.angle;launch(b,clamp(base+(b.trait?Math.sin(3*Math.PI*b.age)*16:0),-69,69),b.dir);b.angle=base;
+      if(b.swirl){
+        b.age=(b.age+DT)%(2/3);
+        let base=b.angle;launch(b,clamp(base+Math.sin(3*Math.PI*b.age)*16,-69,69),b.dir);b.angle=base;
       }
     }
     // Split only live-beam ticks to bound motion before a new cut to <1 cell.
@@ -877,14 +905,6 @@ function makeArt(){
   for(let j=0;j<450;j++){
     const x=12+rand()*216,y=40+rand()*352;
     if(Math.abs(x-120)>77||rand()<.15)rect(x|0,y|0,1+Math.floor(rand()*2),1,'#14243162');
-  }
-  for(let k=0;k<2;k++){
-    pen.save();
-    if(k){pen.translate(240,432);pen.rotate(Math.PI)}
-    rect(12,40,35,40,'#07121b');rect(12,79,27,.5,'#162731');
-    rect(39,40,.5,39,'#162731');
-    rect(17,74,1,1,'#33404b');
-    pen.restore();
   }
   pen.globalAlpha=.64;
   for(let x=13;x<228;x+=5)rect(x,215.65,1.5,.7,'#54727d');
@@ -1088,7 +1108,7 @@ function drawBeams(g){
   pen.restore()
 }
 function puck(b){
-  const hot=b.trait==='fireball',c=hot?colors.fireball:b.trait==='mine'?'#ff5234':b.trait==='swerve'?'#ffed5e':teams[b.owner]||ivory;
+  const hot=b.trait==='fireball',c=hot?colors.fireball:b.trait==='mine'?'#ff5234':b.swirl?'#ffed5e':teams[b.owner]||ivory;
   for(let i=9;i>=1;i-=2){
     let j=(b.ptr+20-i*2)%20;
     pen.globalAlpha=(10-i)*.055;rect(b.trail[j]-1,b.trail[j+1]-1,3-i*.21,3-i*.21,c);
@@ -1113,7 +1133,13 @@ function puck(b){
   }else{
     rect(x-3,y-2,6,4,ivory);rect(x-2,y-3,4,6,ivory);
     if(hot)rect(x-2,y-2,4,4,'#fff983');
-    if(b.trait==='swerve')rect(x-.7,y-1,2,2,'#613e00')
+    if(b.swirl)rect(x-.7,y-1,2,2,'#613e00')
+  }
+  if(b.swirl){
+    for(let k=0;k<2;k++){
+      const a=b.age*3*Math.PI+k*Math.PI;
+      rect(x+6*Math.cos(a)-1,y+6*Math.sin(a)-1,2,2,colors.swerve)
+    }
   }
 }
 function drawFx(){
@@ -1149,8 +1175,8 @@ function draw(g,state,ready,now){
       letters('WITH',120,141.5,1.25,'#9bc0cb',.35);
       logo('LASERS',157,4.72,true);
     }else{
-      let word=state==='pause'?'PAUSED':g.pads[1].score>=g.limit?'YOU WIN':'YOU LOSE';
-      if(state==='pause')logo('PAUSED',115,3.3);else logo(word,151,3.9,g.pads[0].score===g.limit)
+      let word=state==='pause'?'PAUSED':g.online?(g.won?'YOU WIN':'YOU LOSE'):g.pads[1].score>=g.limit?'YOU WIN':'YOU LOSE';
+      if(state==='pause')logo('PAUSED',115,3.3);else logo(word,151,3.9,word==='YOU LOSE')
     }
     if(!mutedMotion.matches)for(let i=1;i<27;i++){
       let x=17+((i*73)%206),y=360-(now*(4+i%9)+i*39)%287;
@@ -1180,10 +1206,13 @@ function draw(g,state,ready,now){
   }
 }
 
-// One public waiting seat. Its owner disconnects from signaling after the data
-// channel opens, so the next pair can use the seat while this match plays.
-const roomID='fletchbomb-pwl-duel-04'+(location.hostname==='127.0.0.1'||location.hostname==='localhost'?'-test':'');
-let session=null;
+// The public seat and each private invite have separate signaling IDs. A guest
+// can only dial the seat in its link. It never falls through to public pairing.
+const development=['127.0.0.1','localhost'].includes(location.hostname);
+const lobbyPrefix='fletchbomb-pwl-05-'+(development?'test-':'');
+const freshToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const freshSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+let session=null,invitation='';
 function stopOnline(tell=true){
   const s=session;session=null;
   if(!s)return;
@@ -1192,22 +1221,73 @@ function stopOnline(tell=true){
   s.peer?.destroy()
 }
 function networkMessage(title,note){
-  $('summary').textContent=title;
-  $('guide').textContent=note
+  $('summary').textContent=title;$('guide').textContent=note
 }
 function onlineEnd(reason){
-  stopOnline(false);home();mode('queue');
-  networkMessage(reason,'Return to the menu to find another player.');
-  $('primary').textContent='MAIN MENU';
+  const result=state==='over';
+  if(result&&session?.side===0)game.pads=localCourt(game).pads;
+  stopOnline(false);
+  if(result){
+    $('summary').textContent='OPPONENT LEFT';
+    $('primary').hidden=true;return
+  }
+  home();mode('queue');
+  networkMessage(reason,'Return to the menu to start another match.');
+  $('primary').textContent='MAIN MENU'
 }
-function queueMatch(){
+function showInvitation(){
+  const token=/^#invite=([0-9a-f]{32})$/.exec(location.hash)?.[1];
+  if(!token)return false;
+  invitation=token;
+  mode('queue');$('menu').classList.add('joining');
+  networkMessage('PRIVATE MATCH','Your friend invited you to play.');
+  $('primary').textContent='JOIN MATCH';$('solo').hidden=false;
+  return true
+}
+function inviteOptions(s){
+  $('menu').classList.add('sharing');
+  $('inviteActions').hidden=false;
+  $('shareLink').hidden=typeof navigator.share!=='function';
+  $('copyLink').textContent='COPY LINK';
+  $('linkField').value=s.url;
+  networkMessage('PRIVATE MATCH','Send this link to one friend. Keep this page open until they join.')
+}
+async function sendInvite(share){
+  const s=session;
+  if(!s?.url||!s.waiting)return;
+  try{
+    if(share)await navigator.share({title:'Pong With Lasers',url:s.url});
+    else await navigator.clipboard.writeText(s.url);
+    if(session===s&&s.waiting){
+      if(!share)$('copyLink').textContent='COPIED!';
+      $('guide').textContent='Waiting for your friend to join…'
+    }
+  }catch(e){
+    if(e.name==='AbortError'||session!==s||!s.waiting)return;
+    const field=$('linkField');field.hidden=false;field.focus();field.select();
+    $('guide').textContent='Copy the link below and send it to your friend.'
+  }
+}
+function queueMatch(kind='public',token=''){
   if(!portrait)return;
-  sound.start();stopOnline();home();mode('queue');
-  const s=session={attempt:0,playing:false,waiting:false,started:performance.now()};
-  networkMessage('CONNECTING','Joining the public queue…');
+  sound.start();home();mode('queue');
+  const privateRoom=kind!=='public',creating=kind==='host';
+  if(creating)token=freshToken();
+  const roomID=lobbyPrefix+(privateRoom?'invite-'+token:'public');
+  const s=session={attempt:0,playing:false,waiting:false,started:performance.now(),round:0};
+  if(creating){
+    const base=location.protocol==='file:'?'https://fletchbomb.github.io/pong/':location.href.split('#')[0];
+    s.url=base+'#invite='+token
+  }
+  networkMessage('CONNECTING',creating?'Creating a private link…':privateRoom?'Joining your friend…':'Joining the public queue…');
   function retry(){
     if(session!==s||s.playing||s.retry)return;
     s.waiting=false;const old=s.peer;s.peer=null;old?.destroy();
+    if(privateRoom){
+      onlineEnd(creating?'INVITE INTERRUPTED':'INVITE UNAVAILABLE');
+      $('guide').textContent=creating?'Create a new link to try again.':'The room is closed or already in use. Ask your friend for a new link.';
+      return
+    }
     if(++s.attempt>4){onlineEnd('CONNECTION FAILED');return}
     networkMessage('RECONNECTING','Looking for the next available player…');
     s.retry=setTimeout(()=>{s.retry=null;enter(true)},550+Math.random()*950)
@@ -1215,12 +1295,11 @@ function queueMatch(){
   function enter(host){
     if(session!==s)return;
     s.started=performance.now();s.waiting=false;s.link=null;
-    const peer=s.peer=new Peer(host?roomID:'pwl-'+crypto.getRandomValues(new Uint32Array(3)).join('-'),
-      {secure:true,debug:0});
+    const peer=s.peer=new Peer(host?roomID:'pwl-'+freshToken(),{secure:true,debug:0});
     const current=()=>session===s&&s.peer===peer;
     peer.on('error',err=>{
       if(!current()||s.playing)return;
-      if(host&&err.type==='unavailable-id'){
+      if(host&&!privateRoom&&err.type==='unavailable-id'){
         s.peer=null;peer.destroy();enter(false)
       }else retry()
     });
@@ -1229,24 +1308,22 @@ function queueMatch(){
       if(!current())return;
       if(host){
         s.waiting=true;
-        networkMessage('WAITING FOR A PLAYER','Keep this page open. The next player to choose Multiplayer joins automatically.')
+        if(creating)inviteOptions(s);
+        else networkMessage('WAITING FOR A PLAYER','Keep this page open. The next player to choose Multiplayer joins automatically.')
       }else{
-        networkMessage('PLAYER FOUND','Connecting the two courts…');
+        networkMessage(privateRoom?'PRIVATE MATCH':'PLAYER FOUND','Connecting the two courts…');
         bind(peer.connect(roomID,{reliable:true,serialization:'json'}))
       }
     });
     peer.on('connection',link=>{
-      if(current()&&host&&!s.playing)bind(link);else link.close()
+      if(current()&&host&&!s.playing&&!s.link)bind(link);else link.close()
     });
     function bind(link){
       if(!link){retry();return}
       link.on('open',()=>{
         if(!current()||s.link&&s.link!==link){link.close();return}
         s.link=link;s.waiting=false;s.started=performance.now();
-        if(host){
-          s.seed=crypto.getRandomValues(new Uint32Array(1))[0];
-          link.send(['seed',s.seed])
-        }
+        if(host){s.seed=freshSeed();link.send(['seed',s.seed])}
       });
       const dropped=()=>{
         if(!current()||s.link&&s.link!==link)return;
@@ -1257,7 +1334,7 @@ function queueMatch(){
       link.on('data',msg=>{
         if(!current()||s.link!==link||!Array.isArray(msg))return;
         s.lastSeen=performance.now();
-        const [type,num,x,fire]=msg;
+        const [type,num]=msg;
         if(type==='leave'){onlineEnd('PLAYER LEFT');return}
         if(!s.playing){
           if(!host&&type==='seed'&&Number.isInteger(num)){
@@ -1267,26 +1344,82 @@ function queueMatch(){
           }else if(!host&&type==='go'&&num===s.seed)startOnline(s,0);
           return
         }
-        if(type==='input'&&num===s.received&&num<=s.frame+40&&Number.isFinite(x)&&Math.abs(x)<300){
-          s.received++;s.remote.push([x,fire===1])
-        }
+        if(num===s.round)receiveOnline(s,msg)
       })
     }
   }
   s.watch=setInterval(()=>{
     if(session!==s)return;
     const now=performance.now();
-    if(s.playing){if(now-s.lastSeen>10000)onlineEnd('CONNECTION LOST')}
-    else if(!s.waiting&&now-s.started>11000)retry()
-  },600);
+    if(s.playing){
+      if(!s.link.open||now-s.lastSeen>30000){onlineEnd('CONNECTION LOST');return}
+      if(state==='pause'||state==='over')s.link.send(['alive',s.round])
+    }else if(!s.waiting&&now-s.started>11000)retry()
+  },1500);
   if(typeof Peer==='undefined'||!window.RTCPeerConnection){onlineEnd('WEBRTC UNAVAILABLE');return}
-  enter(true)
+  enter(kind!=='guest')
 }
-// Run the same ordered pair of commands on both devices. No client accepts
-// opponent-supplied scores, damage or simulation objects.
+// Only controller inputs affect the shared court. Host sequences menu changes
+// so simultaneous pause, resume or forfeit requests have one outcome.
+function receiveOnline(s,[type,round,num,x,fire]){
+  if(type==='input'&&!s.finished&&num===s.received&&num<=s.frame+40&&Number.isFinite(x)&&Math.abs(x)<300){
+    s.received++;s.remote.push([x,fire===1]);return
+  }
+  if(type==='request'&&s.side===1&&x===s.revision)authorizeControl(s,num,0);
+  if(type==='control'&&s.side===0&&num===s.revision+1)applyControl(s,x,fire);
+  if(type==='again'){
+    s.theirs=true;
+    if(s.finished)rematchStatus(s)
+  }
+  if(type==='restart'&&!s.side&&s.finished&&s.mine&&Number.isInteger(num)){
+    s.seed=num;startOnline(s,s.side)
+  }
+}
+function requestControl(cmd){
+  const s=session;
+  if(!s?.playing||s.finished)return;
+  if(s.side)authorizeControl(s,cmd,1);
+  else s.link.send(['request',s.round,cmd,s.revision])
+}
+function authorizeControl(s,cmd,who){
+  if(s.finished)return;
+  if(cmd==='pause'?state!=='play':state!=='pause'||!['resume','forfeit'].includes(cmd))return;
+  s.link.send(['control',s.round,s.revision+1,cmd,who]);
+  applyControl(s,cmd,who)
+}
+function applyControl(s,cmd,who){
+  if(s.finished)return;
+  s.revision++;
+  if(cmd==='pause'){mode('pause')}
+  if(cmd==='resume'){ready=.75;mode('play')}
+  if(cmd==='forfeit')finishOnline(s,who)
+}
+function finishOnline(s,loser=-1){
+  if(s.finished)return;
+  s.finished=true;game.phase='over';ready=0;
+  game.won=loser<0?game.pads[s.side].score===game.limit:loser!==s.side;
+  mode('over');
+  s.result=loser<0?game.pads[s.side].score+' – '+game.pads[1-s.side].score:
+    game.won?'OPPONENT FORFEITED':'YOU FORFEITED';
+  rematchStatus(s)
+}
+function askRematch(){
+  const s=session;
+  if(!s?.finished||s.mine)return;
+  s.mine=true;s.link.send(['again',s.round]);rematchStatus(s)
+}
+function rematchStatus(s){
+  $('summary').textContent=s.theirs&&!s.mine?'REMATCH REQUESTED':s.result;
+  $('primary').disabled=s.mine;
+  $('primary').textContent=s.mine?'WAITING…':s.theirs?'ACCEPT REMATCH':'REMATCH';
+  if(s.mine&&s.theirs&&s.side===1){
+    s.seed=freshSeed();s.link.send(['restart',s.round,s.seed]);startOnline(s,s.side)
+  }
+}
 function startOnline(s,side){
-  Object.assign(s,{side,playing:true,local:[],remote:[],sent:0,received:0,frame:0,lastSeen:performance.now()});
-  s.peer.disconnect();
+  s.round++;
+  Object.assign(s,{side,playing:true,finished:false,theirs:false,mine:false,revision:0,local:[],remote:[],sent:0,received:0,frame:0,lastSeen:performance.now()});
+  if(s.round===1)s.peer.disconnect();
   fx.length=0;ready=0;
   game=new Match(s.seed,(kind,x,y,who,...rest)=>{
     effect(kind,x,side?y:432-y,side||who<0?who:1-who,...rest)
@@ -1303,7 +1436,7 @@ function onlineStep(s){
   if(s.local.length<16){
     const cmd=[Math.round(p.aim*32)/32,!!p.fire];
     p.fire=false;s.local.push(cmd);
-    s.link.send(['input',s.sent++,cmd[0],+cmd[1]])
+    s.link.send(['input',s.round,s.sent++,cmd[0],+cmd[1]])
   }
   if(!s.remote.length||s.local.length<3)return;
   const mine=s.local.shift(),theirs=s.remote.shift();
@@ -1320,15 +1453,7 @@ function onlineStep(s){
   }
   if(game.round===1&&game.phase==='serve'&&Math.ceil(game.timer)<count)sound.play('serve');
   if(game.phase==='goal'){s.control.aim=120;s.control.fire=false}
-  if(game.phase==='over'){
-    // Let the peer consume its buffered final inputs before closing.
-    const peer=s.peer;clearInterval(s.watch);
-    setTimeout(()=>peer.destroy(),1800);
-    if(!s.side)game.pads=localCourt(game).pads;
-    session=null;
-    for(let i=0;i<2;i++){game.pads[i].side=i;game.pads[i].y=i?374:58}
-    mode('over')
-  }
+  if(game.phase==='over')finishOnline(s);
 }
 // Mirror only the court's vertical axis. Keep left/right, text and icons upright.
 function localCourt(g){
@@ -1361,14 +1486,14 @@ function instructions(){
   const icon=d=>'<svg viewBox="0 0 32 24" aria-hidden="true">'+d+'</svg>';
   const pics=[icon('<path d="M2 12h28M7 7l-5 5 5 5M25 7l5 5-5 5"/><rect x="12" y="8" width="8" height="8" fill="#124040"/>'),icon(phone+'<circle cx="15.5" cy="6.5" r="2.5" fill="currentColor"/>'),icon(phone+'<circle cx="15.5" cy="17.5" r="2.5" fill="currentColor"/>')];
   $('guide').className=mobile?'touch':'';
-  $('guide').innerHTML=['MOVE','FIRE','AUTO'].map((label,i)=>'<div><span>'+(i===2?'✚':mobile?pics[i]:['← →','SPACE'][i])+'</span>'+label+'<small>'+['Drag below','Tap above','Repair + Guard'][i]+'</small></div>').join('');
+  $('guide').innerHTML=['MOVE','FIRE'].map((label,i)=>'<div><span>'+(mobile?pics[i]:['← →','SPACE'][i])+'</span>'+label+'<small>'+['Drag below','Tap above'][i]+'</small></div>').join('');
 }
 const descriptions={
-  repair:'Repair • Auto repair on hit',guard:'Guard • Auto shield for 3.5s',grow:'Grow • Add 12 pixels per end',
+  repair:'Repair • Repair paddle',guard:'Guard • Temporary shield',grow:'Grow • Paddle grows wider',
   split:'Split • Add one puck',minus:'Minus • Blast nearby pucks and bricks',
   fireball:'Fireball • Carve a divot on impact',
-  mine:'Mine • Slow blast on a miss',swerve:'Swerve • Curve for 3s',speed:'Surge • 14% more speed',
-  boost:'Fatty • 22-pixel beam',twin:'Twin • Two wide beams',echo:'Echo • Fire again in 0.42s',
+  mine:'Mine • Slow blast on a miss',swerve:'Swerve • Puck becomes swirly',speed:'Surge • Puck becomes faster',
+  boost:'Fatty • Extra fat beam',twin:'Twin • Two wide beams',echo:'Echo • Fires laser twice',
   comb:'Comb • Five thin cuts',clamp:'Clamp • Leave a tiny center strip'
 };
 function badge(kind){
@@ -1377,28 +1502,20 @@ function badge(kind){
   pen=ctx;return pic
 }
 function pausedSummary(){
-  return game.stage?'STAGE '+game.stage+' / '+game.perks.map(perkName).join(' + '):'LAST PUCK OR TOTAL DESTRUCTION SCORES';
+  return game.stage?'STAGE '+game.stage+' / '+game.perks.map(perkName).join(' + '):'';
 }
 function legend(page=0){
   if(state==='pause')$('summary').textContent=pausedSummary();
   const root=$('legend'),nav=document.createElement('nav');
   root.replaceChildren(nav);
-  ['BRICKS','WEAPONS','PUCKS','AIM'].forEach((text,i)=>{
+  ['BRICKS','WEAPONS','PUCKS'].forEach((text,i)=>{
     const tab=document.createElement('button');tab.textContent=text;
     tab.className=page===i?'on':'';tab.onclick=()=>legend(i);nav.append(tab)
   });
-  const groups=[['repair','guard','grow','split','minus'],prizes.filter(isWeapon),['fireball','mine','swerve','speed'],[]];
+  const groups=[['repair','guard','grow','split','minus'],prizes.filter(isWeapon),['fireball','mine','swerve','speed']];
   for(let key of groups[page]){
     const row=document.createElement('div');row.append(badge(key),descriptions[key]);root.append(row)
   }
-  const note=document.createElement('p');
-  note.textContent=[
-    'Green bricks activate when a puck you returned hits them. Minus clears a 58-pixel radius and always leaves one puck.',
-    'Specials fire in pickup order at full charge. A gray weapon stays queued. Fire early for a thin regular shot.',
-    'Fireball burns both paddles. Two or three hits in the same spot cut through. A missed Mine expands over 0.65s. Move away from the blast.',
-    'Aim with the impact point. The ends send wider returns. Slide with the puck to drive it faster, or swipe against it to cut back across the court. A side nick can still slip past.'
-  ][page];
-  root.append(note)
 }
 // Optional three-match trial. Upgrades are local to this run.
 const stages=[
@@ -1407,9 +1524,9 @@ const stages=[
   ['THE FOREMAN','First to 2. Faster CPU with Twin shots. Choose your final upgrade.']
 ];
 const drafts=[
-  [['boost','FATTY','Burn a 22-pixel channel at full charge.'],
+  [['boost','FATTY','Extra fat beam'],
    ['twin','TWIN','Cut two parallel lanes with one shot.'],
-   ['echo','ECHO','Shoot twice. Move to aim the second beam.']],
+   ['echo','ECHO','Fires laser twice']],
   [['coil','FAST COIL','Fully charge in 3.3s instead of 4.5s.','boost'],
    ['plate','PLATING','Start each point with 2.5s of protection.','guard'],
    ['kinetic','DYNAMO','Every return restores 16% charge.','speed']],
@@ -1439,15 +1556,27 @@ function showDraft(index,perks=[],carry=[]){
   }
   $('loadout').textContent=perks.length?perks.map(perkName).join('  +  '):'Win all three duels in a row.';
 }
-function home(){stopOnline();fx.length=0;game=new Match();mode('title')}
+function home(){
+  stopOnline();
+  if(invitation){
+    invitation='';
+    try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  }
+  fx.length=0;ready=0;game=new Match();mode('title')
+}
 function mode(next){
   state=next;
-  $('multi').hidden=next!=='title';
+  $('multi').hidden=$('invite').hidden=next!=='title';
+  $('inviteActions').hidden=$('linkField').hidden=true;
+  $('linkField').value='';
+  $('primary').hidden=false;$('primary').disabled=false;
+  $('menu').classList.remove('sharing','joining');
+  $('menu').classList.toggle('online',!!game.online);
+  $('quit').textContent=game.online?'FORFEIT':'END MATCH';
   $('menu').classList.toggle('queue',next==='queue');
   $('menu').classList.toggle('title',next==='title');
   if(next==='title'||next==='over')instructions();
-  $('pause').textContent=game.online?'EXIT':'PAUSE';
-  $('pause').setAttribute('aria-label',game.online?'Leave online match':'Pause match');
+
   if(next==='pause')legend();
   clearInput();last=0;acc=0;
   $('menu').hidden=next==='play';$('pause').hidden=next!=='play';
@@ -1460,16 +1589,17 @@ function mode(next){
   $('solo').textContent=next==='title'?'SOLO RUN':'MAIN MENU';
   let result=game.pads[1].score+' – '+game.pads[0].score;
   if(game.stage)result=(game.pads[1].score===2?'RUN CLEARED':'RUN ENDED')+'  /  '+result;
-  $('summary').textContent=next==='over'?result:next==='pause'?pausedSummary():'BUILD 04   /   FIRST TO 5';
+  $('summary').textContent=next==='over'?result:next==='pause'?pausedSummary():'BUILD 05   /   FIRST TO 5';
   $('primary').textContent=next==='pause'?'RESUME':next==='over'?(game.stage?'NEW RUN' :'REMATCH'):'EXHIBITION';
   if(next==='queue')$('primary').textContent='CANCEL';
-  if(next==='over'&&game.online)$('primary').textContent='FIND MATCH';
+
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
 }
 function action(){
   if(!portrait||state==='draft')return;
-  if(state==='queue'){home();return}
-  if(state==='over'&&game.online){queueMatch();return}
+  if(state==='queue'){if(invitation)queueMatch('guest',invitation);else home();return}
+  if(state==='over'&&game.online){askRematch();return}
+  if(state==='pause'&&game.online){sound.start();requestControl('resume');return}
   if(state==='over'&&game.stage){home();showDraft(0);return}
   sound.start();
   if(state==='pause')ready=.6;
@@ -1482,10 +1612,7 @@ function pause(e){
   if(state!=='play')return;
   if(!game.online){mode('pause');return}
   clearInput();
-  if(e?.type!=='click'&&e?.code!=='Escape')return;
-  if($('pause').textContent==='LEAVE?'){home();return}
-  $('pause').textContent='LEAVE?';
-  const s=session;setTimeout(()=>{if(s===session)$('pause').textContent='EXIT'},2000)
+  if(e?.type==='click'||e?.code==='Escape'||document.hidden||!portrait)requestControl('pause')
 }
 function layout(){
   let r=safe.getBoundingClientRect();
@@ -1497,9 +1624,14 @@ function layout(){
   canvas.width=Math.round(240*scale*d);canvas.height=Math.round(432*scale*d);
   clearInput();if(state!=='queue')instructions();
 }
-$('multi').onclick=queueMatch;
+$('multi').onclick=()=>queueMatch();
+$('invite').onclick=()=>queueMatch('host');
+$('copyLink').onclick=()=>sendInvite(false);
+$('shareLink').onclick=()=>sendInvite(true);
+$('linkField').onclick=()=> $('linkField').select();
 $('primary').onclick=action;$('pause').onclick=pause;
-$('quit').onclick=$('back').onclick=home;
+$('back').onclick=home;
+$('quit').onclick=()=>game.online?requestControl('forfeit'):home();
 $('solo').onclick=()=>state==='title'?showDraft(0):home();
 $('sound').onclick=()=>{sound.on=!sound.on;$('sound').textContent=sound.on?'SOUND ON':'SOUND OFF';sound.play('serve')};
 safe.addEventListener('pointerdown',e=>{
@@ -1517,7 +1649,7 @@ window.addEventListener('keydown',e=>{
   if(e.target.closest?.('button')&&['Enter','Space'].includes(e.code))return;
   if(!['ArrowRight','ArrowLeft','KeyA','KeyD','Space','Enter','Escape'].includes(e.code))return;
   e.preventDefault();if(e.repeat)return;
-  if(e.code==='Escape'){if(state==='pause'||state==='queue')action();else pause(e);return}
+  if(e.code==='Escape'){if(state==='queue')home();else if(state==='pause')action();else pause(e);return}
   if(state!=='play'){if(['Space','Enter'].includes(e.code))action();return}
   keys.add(e.code);
   if(!ready&&game.phase==='live'){
@@ -1556,7 +1688,9 @@ function loop(ms){
   draw(localCourt(game),state,ready,ms/1000);requestAnimationFrame(loop);
 }
 Promise.all([foundry.decode(),ingot.decode()]).then(()=>{
-  layout();makeArt();legend();mode('title');requestAnimationFrame(loop)
+  layout();makeArt();legend();mode('title');showInvitation();
+  window.addEventListener('hashchange',()=>{if(state==='title')showInvitation()});
+  requestAnimationFrame(loop)
 }).catch(e=>{$('summary').textContent='ART LOAD ERROR';console.error(e)});
 
 </script></body></html>

@@ -1,4 +1,4 @@
-# Pong With Lasers · Build 04
+# Pong With Lasers · Build 05
 
 [Play on GitHub Pages](https://fletchbomb.github.io/pong/) or open the standalone HTML in a browser. Exhibition and Solo work offline.
 
@@ -10,11 +10,15 @@ You control cyan at the bottom. Drag below the center line to move. Tap above it
 - Every point starts with one puck and four bricks. Only Split adds a puck. Missing the last puck or losing every pixel costs the point. Both paddles reset, and queued lasers carry over to the next point.
 - A return claims the puck for your side. Your pucks collect green bricks and lasers for you. A neutral puck only changes the court or itself.
 - Laser charge takes 4.5 seconds. From four bars to just under ten, firing gives you a thin two-pixel cut and restarts the charge. Your gray special stays queued. At ten bars the next laser flashes white and takes on its own color. The oldest special fires first. Without a special, full charge cuts six pixels.
-- Pause offline to browse the brick, weapon, puck and aiming guides. In an online match tap Exit twice to leave. The match cannot be paused.
+- Tap Pause to browse Bricks, Weapons and Pucks. In multiplayer, either player can pause or resume the shared game. Forfeit awards the match to the opponent.
 
 ## Modes
 
-**Exhibition** plays to five against the CPU. **Multiplayer** plays to five against another person. On two devices, open the same link and press Multiplayer. Stay on the page. The queue is public and pairs the next two available browsers. There are no accounts or invite codes. After a three-second countdown, both players see themselves in cyan and the opponent in orange.
+**Exhibition** plays to five against the CPU. **Multiplayer** plays to five against another person. On two devices, open the same link and press Multiplayer. Stay on the page. The queue is public and pairs the next two available browsers. After a three-second countdown, both players see themselves in cyan and the opponent in orange.
+
+**Invite Friend** creates a private match. Choose Share or Copy Link, send the link to one friend and keep the game open. Your friend taps Join Match. Anyone with the link can claim the second seat until someone joins or you cancel. A closed link never sends guests to public matchmaking.
+
+**Rematch** keeps the same opponent in either online mode, even after a forfeit. When both players agree, a new countdown begins with fresh paddles and a 0–0 score.
 
 **Solo Run** is three first-to-two duels. Pick Fatty, Twin or Echo before the Sorter. That weapon enters your queue at the start of each match. The Miner serves a Mine and offers Fast Coil, Plating or Dynamo. The Foreman has a faster paddle and a Twin each serve. Choose Wide Frame, Ammo Feed or Afterburner. Upgrades and unused weapons last for this run.
 
@@ -29,7 +33,7 @@ You control cyan at the bottom. Drag below the center line to move. Tap above it
 | Minus | Detonate the striking puck and clear bricks and pucks within 58 pixels. The last puck always survives. Destroyed bricks grant nothing. |
 | Mine | On a miss, a blast expands to 76 pixels over 0.65 seconds. Dodge it while other pucks remain. |
 | Fireball | The puck burns either paddle on contact. Two direct hits cut the center of a divot through. A third opens the gap wider. |
-| Swerve | Curve for three seconds. Mine, Fireball and Swerve replace each other. |
+| Swerve | Curve for the lifetime of this puck, including when it becomes a Mine or Fireball. |
 | Surge | Raise puck speed by 14% up to the cap. |
 | Fatty | Cut a 22-column channel. |
 | Twin | Two parallel 10-column cuts. |
@@ -39,12 +43,12 @@ You control cyan at the bottom. Drag below the center line to move. Tap above it
 
 ## Online design
 
-The bundled PeerJS 1.5.5 client uses PeerJS Cloud for signaling. A waiting player holds a named seat until another browser confirms the match. The seat then becomes available to the next pair. The two devices exchange a random seed and ordered controller inputs across a WebRTC data channel. Both simulate the same 120 Hz court with equal paddle speeds and a vertically mirrored view. No camera, microphone or account is required. A direct connection can expose network addresses to the other player. This is a casual prototype with no ranked results, dedicated relay, cheat protection or reconnect after leaving. Networks that block WebRTC can prevent a match. If disconnected, rejoin the queue.
+The bundled PeerJS 1.5.5 client uses PeerJS Cloud for signaling. A waiting player holds a named seat until another browser confirms the match. The seat then becomes available to the next pair. The two devices exchange a random seed and ordered controller inputs across a WebRTC data channel. Both simulate the same 120 Hz court with equal paddle speeds and a vertically mirrored view. No camera, microphone or account is required. A direct connection can expose network addresses to the other player. This is a casual prototype with no ranked results, dedicated relay, cheat protection or reconnect after leaving. Networks that block WebRTC can prevent a match. If disconnected, rejoin the queue or create a new private link.
 
 ## Rebuilding and testing
 
 - Run `python3 Source/build.py` from the extracted source archive. This generates the standalone file. Publish that file as index.html at the root of the Pages branch.
 - Run `sh Source/test.sh` for simulation checks and 36 seeded matches, with macOS JavaScriptCore or Node. The test output is in Source/tests/results.txt.
 - Run `cat Source/js/{material,collision,cpu,match,gestures}.js Source/tests/pace.js | node` in Bash for the automated timing sample. The test uses 360 one-minute windows of live Exhibition play, sampled at 10 Hz. Three or more pucks are included in multiball time. Results vary with player behavior.
-- Serve the extracted folder locally and open Source/tests/touch.html for synthetic touch and rendering checks. Source/tests/online.html connects two game frames over WebRTC. Use a separate queue name for development so test clients cannot enter the public queue.
+- Serve the extracted folder locally and open Source/tests/touch.html for synthetic touch and rendering checks. Source/tests/online.html connects two game frames over WebRTC. Source/tests/friends.html checks invites, pause, forfeit, rematch and closed rooms. Use localhost or 127.0.0.1 to keep test clients in the development queue.
 - The PeerJS MIT license is bundled in the HTML and included in Source/vendor.
