@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><title>Pong With Lasers · Build 05</title>
+<meta charset="utf-8"><title>Pong With Lasers · Build 06</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#060c12">
 <style>
@@ -41,8 +41,8 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 #legend div{height:6.35cqw;display:flex;align-items:center;gap:2.5cqw}
 #legend canvas{width:5.5cqw;height:5.5cqw}
 #turn{z-index:4;position:fixed;inset:0;background:#050d15;display:grid;place-content:center;color:#45e4df;text-align:center}
-#solo,#back{position:absolute;left:23.5%;width:53%;height:6.6%;top:63.1%;font-size:3.6cqw;letter-spacing:.1em;color:#6cfbf0;background:#0d222c;border:1px solid #346b7b;box-shadow:inset 0 -3px #07121a}
-#solo:hover,#back:hover,#choices button:hover{border-color:#76fff5;background:#122d38}
+#home,#back{position:absolute;left:23.5%;width:53%;height:6.6%;top:63.1%;font-size:3.6cqw;letter-spacing:.1em;color:#6cfbf0;background:#0d222c;border:1px solid #346b7b;box-shadow:inset 0 -3px #07121a}
+#home:hover,#back:hover,#choices button:hover{border-color:#76fff5;background:#122d38}
 #draft{position:absolute;inset:18% 11% 17%;display:flex;flex-direction:column;align-items:center;gap:2.3cqw}
 #draft small{color:#fdab4c;font-size:2.9cqw;letter-spacing:.12em}
 #draft h2{font-size:6.3cqw;margin:0;color:#f4f6ed;letter-spacing:.04em}
@@ -71,32 +71,35 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 #pause:after{content:'';position:absolute;inset:-4px}
 #menu.title #summary,#menu.queue #summary{top:46.6%}
 #menu.title #primary,#menu.queue #primary{top:51%;height:7.2%}
-#menu.title #solo,#multi{position:absolute;width:53%;left:23.5%;height:6.6%;top:70.2%}
-#multi{top:57.1%;font-size:3.8cqw;letter-spacing:.075em;background:#104147;color:#78fff2;border:1px solid #42bdb9;box-shadow:inset 0 -3px #062124}
+#multi{position:absolute;width:53%;left:23.5%;height:6.6%;top:70.2%}
+#multi{top:59.5%;font-size:3.8cqw;letter-spacing:.075em;background:#104147;color:#78fff2;border:1px solid #42bdb9;box-shadow:inset 0 -3px #062124}
 #multi:hover{background:#12575e}
-#menu.title #primary{top:50%;height:6.5%}
-#menu.title #guide{top:77.8%;width:78%;left:11%}
+#menu.title #primary{top:51%;height:7.3%}
+#menu.title #guide{top:76.5%;width:78%;left:11%}
 #menu.title #guide div{display:grid;grid-template-columns:46% auto;text-align:left;height:9cqw;line-height:1.3}
 #menu.title #guide span{grid-row:1/3;align-self:center;display:flex;justify-content:center;align-items:center;font-size:3.7cqw;margin:0}
 #menu.title #guide small{font-size:2.6cqw}
 #menu.title #guide svg{width:9cqw;height:7.2cqw}
-#menu.title #solo,#invite,#multi{height:5.95%;font-size:3.5cqw}
-#invite{position:absolute;left:23.5%;top:63.65%;width:53%;background:#102e38;color:#7cf9f2;border:1px solid #397983;box-shadow:inset 0 -3px #07121a;letter-spacing:.075em}
+#invite,#multi{height:6.6%;font-size:3.65cqw}
+#invite{position:absolute;left:23.5%;top:67.2%;width:53%;background:#102e38;color:#7cf9f2;border:1px solid #397983;box-shadow:inset 0 -3px #07121a;letter-spacing:.075em}
 #invite:hover{background:#12515a}
-#menu.title #solo{color:#c3d4e2;border-color:#37515f;background:#101e28}
 #inviteActions{position:absolute;top:51%;left:14%;width:72%;display:flex;gap:2cqw;justify-content:center;pointer-events:auto}
 #inviteActions button{color:#73fff6;background:#103138;border:1px solid #418881;height:12cqw;min-width:31cqw;font-size:3.35cqw;letter-spacing:.06em}
 #inviteActions button:only-child{width:52cqw}
 #linkField{position:absolute;top:68%;left:13%;width:74%;padding:2cqw;pointer-events:auto;user-select:text;-webkit-user-select:text;border:1px solid #4f6972;background:#122632;color:#d7ebee;font:16px monospace}
 #menu.sharing #primary{top:75%;height:6.3%}
 #menu.sharing #guide{top:59%}
-#menu.joining #solo{top:61%}
+#menu.joining #home{top:61%}
 #menu.joining #guide{top:70%}
 #menu.finished.online #guide{display:none}
 #menu.finished.online #summary{font-size:3.4cqw;letter-spacing:.04em}
 #menu.finished.online #primary{font-size:4.1cqw}
 #primary:disabled{cursor:default;filter:grayscale(.8);opacity:.72}
-#menu.paused.online #quit{color:#ffab83;border-color:#784737}
+#menu.paused.online #quit{position:absolute;top:75%;left:34%;width:32%;height:5.5%;padding:0;letter-spacing:.09em;font-size:3cqw;color:#c2a098;border:1px solid #503937;background:#160f12}
+#menu.paused.online #quit:hover{color:#ffbba9;border-color:#9b6256}
+#menu.paused.online #quit:after{content:'';position:absolute;inset:-.55cqh 0}
+#menu.paused.online #settings{display:contents}
+#menu.paused.online #sound{position:absolute;top:18%;left:37%;width:26%}
 #legend button{min-height:10cqw;font-size:3.1cqw}
 
 #menu.queue #summary{font-size:3cqw;letter-spacing:.06em;color:#67f7ef}
@@ -109,13 +112,13 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 <canvas id="screen" aria-label="Pong With Lasers. Cyan defends the bottom goal. Return the final puck to score."></canvas>
 <button id="pause" hidden aria-label="Pause match">PAUSE</button>
 <div id="menu">
-<div id="summary" aria-live="polite">BUILD 05 / FIRST TO 5</div>
-<button id="primary">EXHIBITION</button>
+<div id="summary" aria-live="polite">BUILD 06 / FIRST TO 5</div>
+<button id="primary">PLAY</button>
 <button id="multi">MULTIPLAYER</button>
 <button id="invite" hidden>INVITE FRIEND</button>
 <div id="inviteActions" hidden><button id="copyLink">COPY LINK</button><button id="shareLink">SHARE</button></div>
 <input id="linkField" aria-label="Private match link" readonly hidden>
-<button id="solo">SOLO RUN</button>
+<button id="home" hidden>MAIN MENU</button>
 <div id="draft" hidden><small id="stage"></small><h2 id="enemy"></h2><div id="mission"></div>
 <div id="choices"></div><div id="loadout"></div><button id="back">MAIN MENU</button></div>
 <div id="guide"></div><div id="legend" hidden></div>
@@ -452,7 +455,7 @@ class Match{
     for(let i=0;i<places.length;i++){
       const [dx,dy]=places[i],x=120+sign*dx,y=216-dir*dy;
       const type=i===0?'split':this.prize(false);
-      this.boxes.push({x,y,type,age:0,life:12+i*1.5});
+      this.boxes.push({x,y,type,born:this.clock,age:0,life:12+i*1.5});
     }
     this.round++;
   }
@@ -481,7 +484,7 @@ class Match{
            const t=clamp(((x-b.x)*b.vx+(y-b.y)*b.vy)/(b.speed*b.speed||1),0,.32);
            return (b.x+b.vx*t-x)**2+(b.y+b.vy*t-y)**2<23**2;
          }))continue;
-      this.boxes.push({x,y,age:0,life:13+5*this.random(),type:this.prize()});return;
+      this.boxes.push({x,y,born:this.clock,age:0,life:13+5*this.random(),type:this.prize()});return;
     }
   }
   detonate(b){
@@ -577,15 +580,31 @@ class Match{
       if(p.shield>0)this.emit('guard',b.x,p.y,p.side);
       else if(divot(p,b.x))this.emit('slag',b.x,p.y,p.side,16);
     }
-    const front=e.ny*dir>=.63&&b.vy*dir<0;
-    if(!front&&b.vy*dir<0&&Math.abs(e.nx)>.75){
-      // A shallow nick sends the puck sideways on its way to the goal.
+    // A puck leaving a divot can run into the next lip, especially during
+    // a swipe. Finish that same return without reflecting back into the cut.
+    const clearance=H/2+SHARD_CATCH+.001;
+    if(b.vy*dir>0){
+      b.y=p.y+dir*clearance;
+      return
+    }
+    const depth=(b.y-p.y)*dir;
+    const trapped=b.nicked===p.side;
+    // If two edges close on the puck, save it only at the front lip.
+    // An isolated side hit still glances toward the goal.
+    const front=e.ny*dir>=.63||(trapped&&depth>=H/2);
+    if(!front){
       const grazing=clamp(18+42*Math.max(0,e.ny*dir)+Math.abs(p.v)*.025,18,63);
-      launch(b,Math.sign(e.nx)*grazing,-dir);
+      launch(b,(Math.sign(e.nx)||Math.sign(b.vx)||1)*grazing,-dir);
+      if(trapped){
+        b.y=p.y-dir*clearance;
+        return
+      }
+      b.nicked=p.side;
+      // Leave room for another lip or a moving side to block this path.
       b.x+=e.nx*.001;b.y+=e.ny*.001;
       this.emit('nick',b.x,b.y,p.side);return;
     }
-    if(front){
+    {
       // A flick survives gaps between touch samples. Keep the speed bonus to one flight.
       const swipe=clamp((.72*p.stroke+.28*p.v)/325,-1,1);
       const offset=clamp((b.x-p.x)/(p.width/2),-1,1);
@@ -596,12 +615,12 @@ class Match{
       b.bonus=b.speed-base;
       launch(b,clamp(angle,-66,66),dir);
       // If a fast carriage is sweeping across a corner, clear the exposed face.
-      if((b.vx-p.v)*e.nx+b.vy*e.ny<0)b.y=p.y+dir*FACE;
-    }else reflect(b,e.nx,e.ny,p.v);
+      if(trapped||(b.vx-p.v)*e.nx+b.vy*e.ny<0)b.y=p.y+dir*clearance;
+      b.nicked=undefined;
+    }
     b.x+=e.nx*.0001;b.y+=e.ny*.0001;
-    if(b.vy*dir>0){
-      b.owner=p.side;b.leg=++this.serial;b.through=false;this.stats.returns++}
-    if(p.side&&this.perks.includes('kinetic')&&b.vy*dir>0)p.charge=Math.min(1,p.charge+.16);
+    b.owner=p.side;b.leg=++this.serial;b.through=false;this.stats.returns++;
+    if(p.side&&this.perks.includes('kinetic'))p.charge=Math.min(1,p.charge+.16);
     p.hit=.08;this.emit('return',b.x,b.y,p.side);
   }
   advance(dt){
@@ -719,7 +738,13 @@ class Match{
       if((this.timer-=DT)<EPS){this.phase='live';this.emit('serve',120,216,-1)}
       return;
     }
-    for(let i=this.boxes.length-1;i>=0;i--)if((this.boxes[i].age+=DT)>=(this.boxes[i].life||10))this.boxes.splice(i,1);
+    for(let i=this.boxes.length-1;i>=0;i--){
+      const c=this.boxes[i];
+      if((c.age+=DT)>=(c.life||10)){
+        this.boxes.splice(i,1);
+        this.emit('retract',c.x,c.y,-1,c.type)
+      }
+    }
     if(this.live>=this.nextBox){this.spawn();this.nextBox+=BOX_PERIOD}
     for(let b of this.balls){
       b.trail[b.ptr]=b.x;b.trail[b.ptr+1]=b.y;b.ptr=(b.ptr+2)%20;
@@ -813,6 +838,10 @@ const mutedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const sound=new Sound();
 const fx=[];
 function effect(kind,x,y,side,w,lost){
+  if(kind==='retract'){
+    if(!mutedMotion.matches)fx.push({kind,x,y,type:w,left:.32,d:.32});
+    return
+  }
   
   if(kind!=='slag'&&!(kind==='beam'&&w==='comb'&&x!==muzzle(game.pads[session?.side===0?1-side:side])))sound.play(kind,side);
   const tint=teams[side]||ivory;
@@ -982,9 +1011,36 @@ function icon(type,x,y,col=colors[type]){
   if(!rows)return;
   for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(rows[j]&(64>>i))rect(x-4.2+i*1.2,y-4.2+j*1.2,1.21,1.21,col);
 }
-function box(c){
-  let {x,y,type}=c;
-  pen.globalAlpha=clamp(((c.life||10)-c.age)*2,.25,1);
+// The top plate moves through a fixed opening in the court. Clip it at
+// the near lip and close the metal shutters once the icon is underneath.
+function box(c,clock,drop=0){
+  const {x,y,type}=c;
+  const age=clock-(c.born??(clock-1));
+  const up=mutedMotion.matches?1:clamp(age/.36,0,1);
+  let opening=1,depth=0;
+  if(drop>0){
+    opening=clamp((1-drop)/.34,0,1);
+    depth=clamp(drop/.72,0,1)**1.6;
+  }else if(up<1){
+    opening=clamp(up/.30,0,1);
+    const t=clamp((up-.13)/.87,0,1);
+    depth=(1-t)**2*(1-3.2*t)
+  }
+  const lip=Math.round(10*opening);
+  if(!lip)return;
+  const offset=Math.round(depth*18);
+  pen.save();
+  if(up<1||drop){
+    rect(x-10,y-lip,20,lip*2+1,'#01050a');
+    rect(x-9,y-lip,18,1,'#253641');
+    rect(x-9,y+lip,18,1,'#526978');
+    for(let dx of [-10,9])rect(x+dx,y-lip,1,lip*2,'#293e4b');
+    pen.beginPath();pen.rect(x-9,y-lip-Math.max(0,-offset),18,lip*2+Math.max(0,-offset));pen.clip();
+    for(let j=-8;j<lip;j+=4)for(let dx of [-9,8])rect(x+dx,y+j,1,2,'#455360');
+  }
+  pen.translate(0,offset);
+  rect(x-7,y+7,14,3,'#05090d');
+  rect(x-6,y+8,12,1,'#263545');
   rect(x-8,y-7,16,16,'#010509');rect(x-8,y-8,16,15.5,'#405363');
   rect(x-7,y-8,14,1,'#9bb2b9');rect(x-6.5,y-6.5,13,13,'#0b1823');rect(x-5.5,y-5.5,11,11,'#1b2a35');
   for(let dx of [-7,5])for(let dy of [-7,5]){
@@ -994,7 +1050,9 @@ function box(c){
     rect(x-7,y-7,14,14,'#2a9a68');rect(x-6,y-6,12,12,'#063b2c');
     rect(x-5,y-7,10,1,mint);
   }
-  glow(x,y,7,colors[type],.10);icon(type,x,y);pen.globalAlpha=1
+  glow(x,y,7,colors[type],.10);icon(type,x,y);
+  if(offset>0)rect(x-8,y-8,16,16,offset>7?'#01071299':'#01071245');
+  pen.restore()
 }
 function drawPad(p,time){
   const W=p.width,N=W*H,HALF=W/2;
@@ -1144,6 +1202,7 @@ function puck(b){
 }
 function drawFx(){
   for(let f of fx){
+    if(f.kind==='retract')continue;
     let a=f.left/f.d;
     pen.globalAlpha=a;
     if(f.kind==='blast'){
@@ -1185,7 +1244,8 @@ function draw(g,state,ready,now){
     pen.globalAlpha=1;
   }else{
 
-    for(let c of g.boxes)box(c);
+    for(let f of fx)if(f.kind==='retract')box(f,g.clock,1-f.left/f.d);
+    for(let c of g.boxes)box(c,g.clock);
     drawBeams(g);drawFx();
     for(let b of g.balls)puck(b);
     if(g.phase==='serve'||ready>0){
@@ -1209,7 +1269,7 @@ function draw(g,state,ready,now){
 // The public seat and each private invite have separate signaling IDs. A guest
 // can only dial the seat in its link. It never falls through to public pairing.
 const development=['127.0.0.1','localhost'].includes(location.hostname);
-const lobbyPrefix='fletchbomb-pwl-05-'+(development?'test-':'');
+const lobbyPrefix='fletchbomb-pwl-06-'+(development?'test-':'');
 const freshToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const freshSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 let session=null,invitation='';
@@ -1241,7 +1301,7 @@ function showInvitation(){
   invitation=token;
   mode('queue');$('menu').classList.add('joining');
   networkMessage('PRIVATE MATCH','Your friend invited you to play.');
-  $('primary').textContent='JOIN MATCH';$('solo').hidden=false;
+  $('primary').textContent='JOIN MATCH';$('home').hidden=false;
   return true
 }
 function inviteOptions(s){
@@ -1585,12 +1645,11 @@ function mode(next){
   $('draft').hidden=next!=='draft';
   $('menu').classList.toggle('drafting',next==='draft');
   $('menu').classList.toggle('finished',next==='over');
-  $('solo').hidden=next!=='title'&&next!=='over';
-  $('solo').textContent=next==='title'?'SOLO RUN':'MAIN MENU';
+  $('home').hidden=next!=='over';
   let result=game.pads[1].score+' – '+game.pads[0].score;
   if(game.stage)result=(game.pads[1].score===2?'RUN CLEARED':'RUN ENDED')+'  /  '+result;
-  $('summary').textContent=next==='over'?result:next==='pause'?pausedSummary():'BUILD 05   /   FIRST TO 5';
-  $('primary').textContent=next==='pause'?'RESUME':next==='over'?(game.stage?'NEW RUN' :'REMATCH'):'EXHIBITION';
+  $('summary').textContent=next==='over'?result:next==='pause'?pausedSummary():'BUILD 06   /   FIRST TO 5';
+  $('primary').textContent=next==='pause'?'RESUME':next==='over'?(game.stage?'NEW RUN' :'REMATCH'):'PLAY';
   if(next==='queue')$('primary').textContent='CANCEL';
 
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
@@ -1632,7 +1691,7 @@ $('linkField').onclick=()=> $('linkField').select();
 $('primary').onclick=action;$('pause').onclick=pause;
 $('back').onclick=home;
 $('quit').onclick=()=>game.online?requestControl('forfeit'):home();
-$('solo').onclick=()=>state==='title'?showDraft(0):home();
+$('home').onclick=home;
 $('sound').onclick=()=>{sound.on=!sound.on;$('sound').textContent=sound.on?'SOUND ON':'SOUND OFF';sound.play('serve')};
 safe.addEventListener('pointerdown',e=>{
   if(state!=='play'||e.target.closest('button')||e.button!==0||!portrait)return;
