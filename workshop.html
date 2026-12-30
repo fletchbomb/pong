@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pong With Lasers • Pilot workshop</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--aqua:#53f9ed;--paper:#fff5e3;--edge:#2a445b}
+body{margin:0;color:var(--paper);background:linear-gradient(155deg,#0d1931,#040814 58%);font:16px/1.4 system-ui,sans-serif;display:grid;place-items:center;min-height:100svh}
+main{width:min(1050px,94vw);padding:24px 0}
+header,nav,footer,.row,.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header{border-bottom:2px solid #354965;padding-bottom:16px;margin:10px 0 16px}
+h1,h2,p{margin:0}h1{font:italic 1000 clamp(36px,6vw,66px)/.94 'Arial Black',system-ui;letter-spacing:-.06em}
+h1:after{content:'';display:inline-block;transform:skew(-26deg);width:.58em;height:.62em;background:repeating-linear-gradient(var(--aqua) 0 22%,transparent 22% 39%);margin-left:.23em}
+h2,.mono,button,output{font:bold 14px/1.2 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.025em}
+h2,.mono{color:var(--aqua)}header p{text-align:right;line-height:1.7!important}
+button{color:var(--paper);background:#101f31;border:1px solid #38516b;padding:11px 13px;cursor:pointer;border-radius:3px;min-height:42px}
+button:hover,button:focus-visible{border-color:var(--aqua);outline-offset:3px}
+button[aria-pressed=true]{background:#103236;border-color:#4fdbd3;color:#92ffea}
+button:active{transform:translateY(1px)}
+.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:22px}
+figure{min-width:0;margin:0}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.stage{border:1px solid #334b66;background:#060e1c;box-shadow:inset 0 0 0 4px #0e1c2f}
+.top,footer{padding:14px;flex-wrap:wrap}
+.top{border-bottom:1px solid var(--edge)}.top span{color:#89a6c7;font-size:12px}
+footer{border-top:1px solid var(--edge);font-size:12px}
+footer input{flex:1;min-width:70px;accent-color:var(--aqua)}
+nav{margin:12px 0;justify-content:flex-start;flex-wrap:wrap;gap:7px}
+#full{color:#071222;background:var(--aqua)}
+aside{display:flex;flex-direction:column;gap:7px}
+aside h2{padding:4px 0 6px}aside h2:not(:first-child){margin-top:10px}
+.row{width:100%;text-align:left;background:#0a1322}
+.row span{color:#8ea4be;font-size:12px;letter-spacing:0}
+.row[aria-pressed=true] span{color:var(--tint)}
+#pilots{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#pilots button{padding:10px 0;color:#b1c1db;background:#0b1625;border:0;border-bottom:3px solid #28394c}
+#pilots [aria-pressed=true]{color:var(--aqua);border-color:currentColor;background:#182537}
+#plan{margin:0 0 18px;font-size:17px;min-height:3em;color:#f2ecda}
+#status{font:700 12px ui-monospace,monospace;color:var(--aqua);text-transform:uppercase}
+#team{border-color:var(--team);color:var(--team)}
+.row{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:8px 11px;min-height:52px}
+.row[aria-pressed=true]{border-color:#475b75;background:#12263b}
+.row canvas{width:27px}
+#controls h2{display:flex;justify-content:space-between;align-items:center}
+#controls h2 small{color:#aab6ce;font:12px ui-monospace,monospace;text-transform:none;letter-spacing:0}
+#routes{margin:9px 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#routes button{font-size:13px;text-align:left;padding:11px}
+#routes small{display:block;margin-top:5px;font-size:11px;color:#b4cbe1}
+#note{color:#bfcee1;font-size:15px;min-height:4.6em;border-left:3px solid var(--aqua);padding-left:12px;margin:16px 0}
+#growth,#counter{color:#c4d0e7;font-size:15px;margin:6px 0 20px}
+details{border-top:1px solid #38516b;margin-top:18px;padding:14px 0;color:#cfdbed}
+summary{cursor:pointer;color:var(--aqua)}
+dl{display:grid;grid-template-columns:minmax(120px,1fr) 4fr;gap:14px}
+dt{color:var(--paper);font-weight:bold}dd{margin:0}
+[hidden]{display:none!important}
+@media(max-width:740px){
+ .top,footer{padding:10px}
+ aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}aside h2{grid-column:1/-1}
+ button,.mono,h2,output{font-size:12px}button{padding:8px}nav{margin:9px 0}.top span{font-size:10px}
+ main{padding:4px 0 14px}header{margin:4px 0 9px;padding-bottom:8px}
+ #pilots button{font-size:clamp(10px,2.85vw,13px)}
+ #plan{font-size:14px;margin-bottom:12px}
+ #controls{margin-top:10px}.row{grid-template-columns:22px minmax(0,1fr) auto;overflow-wrap:anywhere;padding:6px;gap:5px;font-size:11px}
+ .row canvas{width:21px}.row span{font-size:10px}
+ #note{min-height:0;font-size:14px;margin:11px 0}
+ #routes button{font-size:12px}#status{font-size:10px}#growth,#counter{font-size:14px}
+ #tools{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#tools button{padding:6px 2px;font-size:11px}
+ .layout{display:flex;flex-direction:column;gap:4px}figure{display:contents}
+ aside{order:1}#ideas{order:2;margin-top:16px}
+ dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:10px}
+}
+</style></head>
+<body><main>
+<nav id="pilots" aria-label="Pilot"></nav>
+<header><h1 id="pilot"></h1><p class="mono"><span id="style"></span><br><span id="status"></span></p></header>
+<p id="plan"></p>
+<div class="layout"><figure><div class="stage">
+<div class="top"><h2 id="cost"></h2><span id="boomDepth" class="mono"></span></div>
+<canvas id="screen" width="1344" height="696" aria-label="Paddle and puck preview"></canvas>
+<footer id="speedbar"><label class="mono" for="speed">Puck speed</label><input id="speed" type="range" min="140" max="300" value="225"><output id="value" for="speed"></output></footer>
+</div>
+<nav id="tools"><button id="base">Base</button><button id="full">Full kit</button><button id="team"></button><button id="cut">Damage</button><button id="pause">Pause</button></nav>
+<p id="note" aria-live="polite"></p>
+<section id="ideas"><h2>Opening builds · 240 coins</h2><div id="routes"></div>
+<h2>After two wins</h2><p id="growth"></p>
+<h2>Counterplay</h2><p id="counter"></p></section>
+</figure><aside id="controls"></aside></div>
+<details><summary class="mono">All seven upgrades &amp; rank effects</summary><dl id="guide"></dl>
+<p id="rules"></p></details>
+</main>
+<script>
+'use strict';
+// Simulation coordinates. Each stored bit occupies one square logical pixel.
+const W=80,H=12,HALF=W/2,N=W*H,R=4,CATCH=4.2,FACE=H/2+CATCH,
+  DT=1/120,EPS=1e-6,DEG=Math.PI/180,HEAT=1.65,BLAST=76,BLAST_TIME=.65,MINUS_RADIUS=58,CHARGE=4.5,START=140,
+  TOP_SPEED=215,RETURN_GAIN=2,BOX_PERIOD=1.45,BOX_LIMIT=4,BASE_WIDTH=6,BASE_TICKS=5,
+  MAX_BALLS=7,WIDE=104,SHARD_CATCH=5.1;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const isWeapon=t=>t==='boost'||t==='twin'||t==='echo'||t==='comb'||t==='clamp'||t==='pulse';
+function paddle(side){
+  return {side,x:120,y:side?374:58,aim:120,v:0,stroke:0,score:0,charge:1,queue:[],width:W,rows:H,capacity:N,shape:null,shards:new Uint8Array(W),waiting:new Uint8Array(N),shield:0,
+    get held(){return this.queue[0]||''},
+    cells:new Uint8Array(N).fill(1),count:N,heat:new Float32Array(N),pending:false,dirty:true,
+    lo:12+HALF,hi:228-HALF,warning:0,tick:0,flash:0,hit:0,fire:false};
+}
+// Grow adds shallow tips and keeps the old columns at exactly their old depth.
+// Both art and repairs consult the original footprint, never a bounding box.
+function wingDepth(width,u){
+  const inset=Math.min(u,width-1-u)-(width-W)/2;
+  // Seventeen columns of five-row wing, then a step every three columns.
+  return Math.min(H,5+Math.floor(Math.max(0,inset-14)/3))
+}
+function setWing(p){
+  const mask=new Uint8Array(p.width*H);
+  let size=0;
+  for(let u=0;u<p.width;u++){
+    const depth=wingDepth(p.width,u);
+    for(let y=0;y<depth;y++)mask[(p.side?y:H-1-y)*p.width+u]=1;
+    size+=depth
+  }
+  p.shape=mask;p.capacity=size
+}
+// Extra plating grows away from the contact face. The rail stays at y ± 6.
+const padTop=p=>p.y+(p.side?-6:6-p.rows);
+const ballExtra=b=>b.big?R:0;
+function resetMaterial(p,wing=false){
+  p.rows=H+(p.mods?.plate||0);
+  const N=W*p.rows;
+  p.width=W;p.shards=new Uint8Array(W);p.waiting=new Uint8Array(N);
+  p.heat=new Float32Array(N);p.shape=null;p.capacity=N;
+  if(wing)setWing(p);
+  p.cells=p.shape?p.shape.slice():new Uint8Array(N).fill(1);
+  p.count=p.capacity;extent(p)
+}
+function extent(p){
+  const W=p.width,HALF=W/2,N=W*p.rows;
+  let a=W,b=-1;
+  for(let i=0;i<N;i++)if(p.cells[i]){a=Math.min(a,i%W);b=Math.max(b,i%W)}
+  p.shards.fill(0);
+  for(const r of runs(p))if(r.len<=3){
+    const u=r.off+HALF-r.len/2;
+    p.shards.fill(1,u,u+r.len);
+  }
+  p.lo=12+HALF-a;p.hi=228+HALF-1-b;
+}
+const steer=(p,x)=>clamp(x,p.lo,p.hi);
+const muzzle=p=>clamp(Math.round(p.x),13,227);
+function removeCells(p,test){
+  const W=p.width,HALF=W/2,N=W*p.rows;
+  if(p.shield>0)return 0;
+  let before=p.count;
+  for(let i=0;i<N;i++)if(p.cells[i]&&test(i%W,(i/W)|0)){
+    p.cells[i]=0;p.heat[i]=0;p.count--;
+    for(let j of [i-W,i+W,i-1,i+1])if(p.cells[j]&&Math.abs(j%W-i%W)<=1)p.heat[j]=HEAT;
+  }
+  if(before!==p.count){p.dirty=true;extent(p)}
+  return before-p.count;
+}
+// World-locked beam. Union of the two target positions fills even a fast sweep.
+// Half-open integer spans keep a stationary cut exactly as wide as the band.
+function cut(p,x,size,fromX=p.x,pulse=null){
+  const W=p.width,HALF=W/2,N=W*p.rows;
+  const start=Math.round(x-size/2+HALF-Math.max(p.x,fromX));
+  const end=Math.round(x+size/2+HALF-Math.min(p.x,fromX));
+  if(end<=0||start>=W)return 0;
+  if(!pulse)return removeCells(p,u=>u>=start&&u<end);
+  if(p.shield>0)return 0;
+  // One pulse may sample the same moving column many times. Track it in
+  // carriage coordinates so Grow cannot shift old hits onto new columns.
+  const offset=(WIDE-W)/2;
+  let fresh=false;
+  for(let u=Math.max(0,start);u<Math.min(W,end);u++){
+    if(pulse.seen[u+offset])continue;
+    pulse.seen[u+offset]=1;fresh=true;
+    let remaining=H/2;
+    for(let v=0;v<p.rows&&remaining;v++){
+      const row=p.side?v:p.rows-1-v;
+      if(p.cells[row*W+u]){pulse.rows[u+offset]|=1<<row;remaining--}
+    }
+  }
+  if(!fresh)return 0;
+  const lost=removeCells(p,(u,v)=>pulse.rows[u+offset]&(1<<v));
+  pulse.rows.fill(0);
+  return lost;
+}
+function blast(p,x,radius=BLAST){
+  const W=p.width,HALF=W/2,N=W*p.rows;
+  return removeCells(p,(u,v)=>(p.x-HALF+u+.5-x)**2+(v+.5+padTop(p)-p.y)**2<=radius**2);
+}
+// Each column loses a curved bite from its current inward-facing surface.
+function divot(p,x,radius=10,depth=6){
+  const budget=new Uint8Array(p.width);
+  for(let u=0;u<p.width;u++){
+    const dx=(p.x-p.width/2+u+.5-x)/radius;
+    if(Math.abs(dx)<1)budget[u]=Math.round(depth*Math.sqrt(1-dx*dx));
+  }
+  // removeCells scans top down. For the upper paddle count from the far edge.
+  if(!p.side){
+    const spare=new Uint8Array(p.width);
+    for(let i=0;i<p.cells.length;i++)spare[i%p.width]+=p.cells[i];
+    return removeCells(p,u=>spare[u]--<=budget[u]);
+  }
+  return removeCells(p,u=>budget[u]>0&&budget[u]--);
+}
+function grow(p,balls){
+  if(p.width===WIDE)return false;
+  const pad=(WIDE-W)/2,H=p.rows;
+  for(let name of ['cells','heat','waiting']){
+    const src=p[name],out=new src.constructor(WIDE*H);
+    if(name==='waiting')out.fill(1);
+    for(let y=0;y<H;y++)out.set(src.subarray(W*y,W*y+W),WIDE*y+pad);
+    p[name]=out;
+  }
+  p.width=WIDE;p.shards=new Uint8Array(WIDE);
+  if(p.shape){
+    setWing(p);
+    for(let i=0;i<p.shape.length;i++)if(!p.shape[i])p.waiting[i]=0
+  }else p.capacity=WIDE*H;
+  weld(p,balls,true);return true;
+}
+function clearToWeld(p,i,balls){
+  const x=p.x-p.width/2+i%p.width,y=padTop(p)+Math.floor(i/p.width);
+  if(x<12-EPS||x+1>228+EPS)return false;
+  for(const b of balls){
+    const r=SHARD_CATCH+ballExtra(b);
+    if((clamp(b.x,x,x+1)-b.x)**2+(clamp(b.y,y,y+1)-b.y)**2<=r*r+EPS)return false
+  }
+  return true
+}
+// A center return patches the nearest missing column first. No banked repairs.
+function rivet(p,balls){
+  const before=p.count;
+  if(!before||before===p.capacity)return 0;
+  for(let j=0;j<p.width&&p.count-before<12;j++){
+    const u=p.width/2+(j%2?j>>1:-1-(j>>1));
+    for(let y=p.rows-1;y>=0&&p.count-before<12;y--){
+      const i=(p.side?y:p.rows-1-y)*p.width+u;
+      if(p.cells[i]||!clearToWeld(p,i,balls))continue;
+      p.cells[i]=1;p.waiting[i]=0;p.heat[i]=-.58;p.count++;p.dirty=true
+    }
+  }
+  if(before!==p.count)extent(p);
+  return p.count-before
+}
+function weld(p,balls,deferred=false){
+  const W=p.width,HALF=W/2,N=W*p.rows;
+  p.pending=false;
+  for(let i=0;i<N;i++)if(!p.cells[i]&&(!p.shape||p.shape[i])&&(!deferred||p.waiting[i])){
+    const blocked=!clearToWeld(p,i,balls);
+    p.waiting[i]=blocked?1:0;
+    if(blocked){p.pending=true;continue}
+    p.cells[i]=1;p.count++;p.heat[i]=-.58;p.dirty=true;
+  }
+  extent(p);
+}
+function runs(p){
+  const W=p.width,HALF=W/2,N=W*p.rows;
+  let a=[],start=-1;
+  for(let x=0;x<=W;x++){
+    let solid=false;
+    if(x<W)for(let i=x;i<N;i+=W)if(p.cells[i]){solid=true;break}
+    if(solid&&start<0)start=x;
+    if(!solid&&start>=0){a.push({off:(start+x)/2-HALF,len:x-start});start=-1}
+  }
+  return a;
+}
+function metalAt(p,x){
+  const W=p.width,HALF=W/2,N=W*p.rows;
+  let u=Math.floor(x-p.x+HALF);
+  if(u<0||u>=W)return false;
+  for(let i=u;i<N;i+=W)if(p.cells[i])return true;
+  return false;
+}
+
+// No shop state is shared with a quick match or a network peer.
+// Prices are per rank. Boiler must specialize even after two wins.
+const gear=[
+  {id:'speed',name:'Paddle Speed',cost:30,max:3,info:['+20% speed. Swipes','boost puck speed.']},
+  {id:'charge',name:'Return Charge',cost:40,max:3,info:['Fast returns give','10-20% per level.']},
+  {id:'spin',name:'Spin',cost:50,max:2,info:['Swipe just before','a hit to curve it.']},
+  {id:'rifle',name:'Pulse Rifle',cost:80,max:1,info:['Nine pulses. Two','hits cut through.']},
+  {id:'overload',name:'Overload',cost:40,max:3,info:['Speed builds with','each return.']},
+  {id:'boom',name:'Sonic Boom',cost:60,max:2,info:['Faster hits make','deeper dents.']},
+  {id:'pierce',name:'Pierce',cost:70,max:1,info:['Break straight','through bricks.']}
+];
+const boilerGear=[
+  {id:'plate',name:'Boiler Plate',cost:40,max:3,info:['Add one row of','rear armor.']},
+  {id:'steam',name:'Steam Power',cost:40,max:3,info:['Stand still for','+20% recharge.']},
+  {id:'rivets',name:'Rivets',cost:100,max:1,info:['Center hits weld','12 pixels.']},
+  {id:'drill',name:'Drill Laser',cost:200,max:1,info:['Hold still to','widen the beam.']},
+  {id:'weight',name:'Dead Weight',cost:50,max:3,info:['More mass makes','deeper dents.']},
+  {id:'wreck',name:'Wrecking Ball',cost:30,max:1,info:['Center returns','double puck size.']},
+  {id:'magnet',name:'Green Magnet',cost:60,max:1,info:['Curve toward','green bricks.']}
+];
+const BOILER=1,PONGBOT=2;
+const boilerStages=['PONGBOT 2000','JETT / PULSE','JETT / IMPACT'];
+const jettKits=[null,null,{charge:3,rifle:1,speed:1},{overload:2,boom:1,pierce:1}];
+const pilotNames=['JETT','BOILER','PONGBOT 2000'];
+const stages=[pilotNames[PONGBOT],'THE MINER','THE FOREMAN'];
+const WIN_COINS=100;
+class JettRun{
+  constructor(pilot=0){
+    this.pilot=pilot;
+    this.gear=pilot===BOILER?boilerGear:gear;
+    this.opponents=pilot===BOILER?boilerStages:stages;
+    this.stage=1;this.coins=240;this.levels={};this.carry=[];
+  }
+  buy(item){
+    if(!this.gear.includes(item)||this.coins<item.cost||(this.levels[item.id]||0)>=item.max)return false;
+    this.coins-=item.cost;
+    this.levels[item.id]=(this.levels[item.id]||0)+1;
+    return true
+  }
+  advance(match){
+    if(match.stage!==this.stage||this.stage>=stages.length||match.phase!=='over'||match.pads[1].score<match.limit)return false;
+    this.stage++;this.coins+=WIN_COINS;
+    this.carry=match.pads[1].queue.slice();
+    return true
+  }
+}
+
+const weights={repair:8,guard:7,grow:7,split:30,minus:5,mine:9,fireball:10,swerve:4,speed:3,
+  boost:6,twin:5,echo:5,comb:8,clamp:6};
+const prizes=Object.keys(weights);
+// Preserve the Build 07 brick sequence for ordinary and online matches.
+const runPrizes=prizes.map(k=>k==='clamp'?'pulse':k);
+const PULSE_COUNT=9,PULSE_INTERVAL=9;
+const BOOM_SPEED=174,FLICK_TICKS=18;
+const paddleSpeed=mods=>410*(1+.20*(mods?.speed||0));
+const BOILER_SPEED=369,DRILL_TICKS=60;
+const drillWidth=(mass,elapsed)=>4+2*Math.round(5*mass/N*elapsed/DRILL_TICKS);
+const dentDepth=(mass,rank)=>Math.max(1,Math.round(mass*(.5+rank)/N));
+// Choose the first green brick in a narrow corridor ahead. Turn only on
+// approach and release after one contact. No extra random draws.
+function attract(b,boxes){
+  let target=null,nearest=100;
+  const dx=b.vx/b.speed,dy=b.vy/b.speed;
+  for(const c of boxes){
+    if(c.type!=='repair'&&c.type!=='guard'&&c.type!=='grow')continue;
+    const x=c.x-b.x,y=c.y-b.y,dot=x*dx+y*dy;
+    if(dot<=0||dot>=nearest||Math.abs(x*dy-y*dx)>24)continue;
+    target=c;nearest=dot
+  }
+  if(!target)return;
+  const desired=Math.atan2(target.x-b.x,Math.abs(target.y-b.y))/DEG;
+  const turn=DT*160;
+  launch(b,clamp(b.angle+clamp(desired-b.angle,-turn,turn),-66,66),b.dir)
+}
+const paceBonus=speed=>clamp((speed-START)/(TOP_SPEED-START),0,1);
+function launch(b,a,sign){
+  b.angle=a;b.dir=sign;
+  b.vx=b.speed*Math.sin(a*DEG);b.vy=sign*b.speed*Math.cos(a*DEG);
+}
+function reflect(b,nx,ny,carry=0){
+  let k=2*((b.vx-carry)*nx+b.vy*ny);
+  let vx=b.vx-k*nx,vy=b.vy-k*ny;
+  let angle=clamp(Math.atan2(vx,Math.abs(vy))/DEG,-69,69);
+  launch(b,angle,Math.sign(vy)||b.dir);
+}
+class Match{
+  constructor(seed=1,emit=()=>{},stage=0,levels={},carry=[],seats=null,soloPilot=0,rivalKit=jettKits[stage]){
+    this.stage=stage;this.limit=stage?2:5;
+    this.mods=stage?Object.freeze({...levels}):null;
+    // Solo fixes the seats. Exhibition and network matches pass court order.
+    this.boiler=!!stage&&soloPilot===BOILER;
+    if(stage)seats=[stage===1?PONGBOT:this.boiler?0:BOILER,soloPilot];
+    if(seats)this.pilots=seats.slice();
+    this.beams=[];this.echoes=[];
+    this.emit=emit;this.seed=seed>>>0;
+    this.pads=[paddle(0),paddle(1)];this.balls=[];this.boxes=[];this.serial=0;
+    this.round=0;this.serveTo=0;this.ai=true;this.clock=0;this.last=-1;
+    this.stats={rallies:[],holes:0,demos:0,returns:0,items:0};
+    this.pads[1].mods=this.mods;
+    if(this.boiler&&stage>1)this.pads[0].mods=Object.freeze({...rivalKit});
+    this.overload=!!(this.pads[0].mods?.overload||this.mods?.overload);
+    if(stage)this.pads[1].queue.push(...carry.filter(isWeapon));
+    this.serve();
+  }
+  random(){this.seed=(Math.imul(1664525,this.seed)+1013904223)>>>0;return this.seed/4294967296}
+  ball(x,y,speed,angle,dir,owner=-1){
+    let b={x,y,speed,owner,id:++this.serial,leg:++this.serial,trait:'',swirl:false,age:0,highlight:0,
+      probe:{},event:{},trail:new Float32Array(20),ptr:0,through:false};
+    for(let j=0;j<20;j+=2){b.trail[j]=x;b.trail[j+1]=y}
+    launch(b,angle,dir);this.balls.push(b);return b;
+  }
+  serve(){
+    this.blasts=[];this.phase='serve';this.timer=.9;this.live=0;this.nextBox=BOX_PERIOD;this.think=0;
+    this.balls.length=0;this.boxes.length=0;
+    for(let p of this.pads){
+      resetMaterial(p,this.stage>0&&this.pilots[p.side]===0);
+      p.attack=120;p.rethink=0;p.nextShot=this.stage===3?1.5:2.3;
+      p.x=p.aim=120;p.v=p.stroke=p.tick=p.flash=p.warning=p.shield=p.hit=0;
+      p.burst=p.cool=p.spark=p.flick=p.flickTime=p.spinFlash=0;p.loaded='';p.charge=1;p.heat.fill(0);p.pending=p.fire=false;p.dirty=true;
+    }
+    this.beams.length=this.echoes.length=0;
+    if(!this.boiler&&this.stage===3)this.pads[0].queue.push('twin');
+    const sign=this.random()>.5?1:-1,dir=this.serveTo?1:-1;
+    const first=this.ball(120,216,START,sign*(10+12*this.random()),dir);
+    if(!this.boiler&&this.stage===2)first.trait='mine';
+    // Keep the neutral serve clear, with a Split in a return lane.
+    const places=[[68,49],[-63,-54],[72,-46],[-52,51]];
+    for(let i=0;i<places.length;i++){
+      const [dx,dy]=places[i],x=120+sign*dx,y=216-dir*dy;
+      const type=i===0?'split':this.prize(false);
+      this.boxes.push({x,y,type,born:this.clock,age:0,life:12+i*1.5});
+    }
+    this.round++;
+  }
+  prize(duplicate=true){
+    const existing=new Set(this.boxes.map(c=>c.type));
+    const pool=this.stage?runPrizes:prizes;
+    const odds=pool.map(k=>{
+      if(existing.has(k)){
+        if(!duplicate||k!=='split'||this.balls.length>2||this.boxes.filter(c=>c.type==='split').length>=2)return 0;
+        return this.balls.length===1?260:180;
+      }
+      if(k==='split'){
+        if(this.balls.length>=MAX_BALLS)return 0;
+        return this.balls.length===1?230:this.balls.length===2?125:weights.split;
+      }
+      return weights[k==='pulse'?'clamp':k];
+    });
+    let r=this.random()*odds.reduce((a,b)=>a+b);
+    return pool[odds.findIndex(w=>(r-=w)<0)];
+  }
+  spawn(){
+    if(this.boxes.length>=BOX_LIMIT)return;
+    for(let j=0;j<40;j++){
+      const x=Math.round(30+180*this.random()),y=Math.round(128+176*this.random());
+      if(this.boxes.some(c=>(c.x-x)**2+(c.y-y)**2<34**2)||
+         this.balls.some(b=>{
+           const t=clamp(((x-b.x)*b.vx+(y-b.y)*b.vy)/(b.speed*b.speed||1),0,.32);
+           return (b.x+b.vx*t-x)**2+(b.y+b.vy*t-y)**2<23**2;
+         }))continue;
+      this.boxes.push({x,y,born:this.clock,age:0,life:13+5*this.random(),type:this.prize()});return;
+    }
+  }
+  detonate(b){
+    const distance=q=>(q.x-b.x)**2+(q.y-b.y)**2;
+    this.emit('minus',b.x,b.y,b.owner);
+    this.boxes=this.boxes.filter(c=>{
+      if(distance(c)>MINUS_RADIUS**2)return true;
+      this.emit('debris',c.x,c.y,-1);return false;
+    });
+    // Retire the detonator first, then nearby pucks. Keep the farthest survivor.
+    const active=this.balls.filter(q=>!q.retire).sort((a,c)=>distance(a)-distance(c));
+    for(let i=0;i<active.length-1;i++){
+      const q=active[i];if(distance(q)>MINUS_RADIUS**2)break;
+      q.retire=true;
+      if(q!==b)this.emit('debris',q.x,q.y,q.owner);
+    }
+  }
+  expandBlasts(){
+    for(const wave of this.blasts){
+      wave.age+=DT;
+      const p=this.pads[wave.side],radius=BLAST*Math.min(1,wave.age/BLAST_TIME);
+      if(blast(p,wave.x,radius))this.emit('slag',clamp(p.x,wave.x-radius,wave.x+radius),p.y,p.side,2);
+    }
+    this.blasts=this.blasts.filter(w=>w.age<BLAST_TIME-EPS);
+  }
+  pulse(side,x,w,kind,life){
+    if(x+w/2<=12||x-w/2>=228)return;
+    const beam={side,x,w,kind,life};
+    if(kind==='pulse')beam.pulse={seen:new Uint8Array(WIDE),rows:new Uint16Array(WIDE)};
+    this.beams.push(beam);
+    this.emit('beam',x,this.pads[1-side].y,side,kind,w);
+    this.burn(beam);
+  }
+  burn(beam,fromX){
+    const q=this.pads[1-beam.side];
+    let lost=cut(q,beam.x,beam.w,fromX,beam.pulse);
+    if(lost)this.emit('slag',clamp(beam.x,12,228),q.y,q.side,Math.min(20,lost/6));
+    if(q.shield&&metalAt(q,beam.x)&&!beam.blocked){
+      beam.blocked=true;this.emit('guard',beam.x,q.y,q.side)
+    }
+  }
+  shoot(p){
+    if(p.burst||p.charge<.4-EPS){p.tick=.15;return}
+    const full=p.charge>=1-EPS,kind=full&&isWeapon(p.held)?p.queue.shift():p.mods?.rifle?'pulse':'base';
+    const x=muzzle(p),s=p.side;
+    p.charge=0;p.flash=0;
+    // Partial charge keeps pickups queued. The rifle fires a shorter burst.
+    const life=full?(kind==='base'?BASE_TICKS:kind==='comb'||kind==='clamp'?4:12):3;
+    if(kind==='base'&&full&&p.mods?.drill){
+      this.pulse(s,x,4,'drill',DRILL_TICKS)
+    }else if(kind==='pulse'){
+      // A burst samples the carriage anew on each pulse. Partial bursts keep queued weapons.
+      p.burst=full?PULSE_COUNT:3;p.cool=0;
+      this.firePulse(p)
+    }else if(kind==='comb'){
+      for(let dx of [-10,-5,0,5,10])this.pulse(s,x+dx,2,kind,life);
+    }else if(kind==='clamp'){
+      for(let dx of [-7,7])this.pulse(s,x+dx,12,kind,life);
+    }else if(kind==='twin'){
+      for(let dx of [-15,15])this.pulse(s,x+dx,10,kind,life);
+    }else{
+      this.pulse(s,x,full?(kind==='boost'?22:kind==='echo'?14:BASE_WIDTH):2,kind,life);
+      if(kind==='echo')this.echoes.push({side:s,delay:50,w:12,life});
+    }
+  }
+  firePulse(p){
+    p.burst--;p.cool=PULSE_INTERVAL;
+    this.pulse(p.side,muzzle(p),3,'pulse',3)
+  }
+  collect(c,b,e){
+    let i=this.boxes.indexOf(c);if(i<0)return;
+    this.boxes.splice(i,1);this.stats.items++;
+    if(b.mods?.magnet&&['repair','guard','grow'].includes(c.type))b.magnetSpent=true;
+    if(!b.mods?.pierce)reflect(b,e.nx,e.ny);
+    else this.emit('debris',c.x,c.y,b.owner);
+    let p=this.pads[b.owner],type=c.type;
+    this.emit('pickup',c.x,c.y,b.owner,type);
+    if(type==='split'){
+      if(this.balls.length<MAX_BALLS){
+        // Separate one new puck from the reflected path, away from the brick.
+        let angle=b.angle+(b.angle>0?-14:14),dir=b.dir;
+        if(Math.abs(e.nx)>.7){angle=Math.sign(e.nx)*32;dir=-dir}
+        const copy=this.ball(b.x+e.nx*.01,b.y+e.ny*.01,b.speed,angle,dir,b.owner);
+        copy.bonus=b.bonus;copy.mods=b.mods;copy.spin=b.spin;
+        copy.big=b.big;copy.mass=b.mass;copy.magnetSpent=b.magnetSpent;
+      }
+    }else if(type==='minus'){
+      this.detonate(b);
+    }else if(type==='speed'){
+      if(this.overload){
+        const capped=Math.min(b.speed,TOP_SPEED);
+        b.speed+=.14*capped*capped/b.speed
+      }else b.speed=Math.min(TOP_SPEED,b.speed*1.14);
+      launch(b,b.angle,b.dir)
+    }else if(type==='swerve')b.swirl=true;
+    else if(type==='mine'||type==='fireball')b.trait=type;
+    else if(p)this.grant(p,type)
+  }
+  grant(p,type){
+    if(isWeapon(type))p.queue.push(type);
+    if(type==='repair'){weld(p,this.balls);this.emit('weld',p.x,p.y,p.side)}
+    if(type==='guard'){p.shield+=3.5;this.emit('guard',p.x,p.y,p.side)}
+    if(type==='grow'&&grow(p,this.balls))this.emit('weld',p.x,p.y,p.side);
+  }
+  contact(b,e){
+    if(e.kind==='wall'){
+      b.vx*=-1;b.angle*=-1;if(b.spin)b.spin*=-1;b.x=clamp(b.x,16.0001+ballExtra(b),223.9999-ballExtra(b));
+      this.emit('wall',b.x,b.y,b.owner);return;
+    }
+    if(e.kind==='box'){this.collect(e.target,b,e);return}
+    const p=e.target,dir=p.side?-1:1;
+    if(b.trait==='fireball'&&b.vy*dir<0&&b.burned!==p.side){
+      b.burned=p.side;
+      if(p.shield>0)this.emit('guard',b.x,p.y,p.side);
+      else if(divot(p,b.x))this.emit('slag',b.x,p.y,p.side,16);
+    }
+    if(b.mods?.weight&&b.owner!==p.side&&b.vy*dir<0&&!b.dented){
+      b.dented=true;
+      if(p.shield>0)this.emit('guard',b.x,p.y,p.side);
+      else if(divot(p,b.x,b.big?12:6,dentDepth(b.mass,b.mods.weight)))
+        this.emit('boom',b.x,p.y,b.owner)
+    }
+    if(b.mods?.boom&&b.owner!==p.side&&b.vy*dir<0&&b.speed>=BOOM_SPEED&&!b.dented){
+      b.dented=true;
+      if(p.shield>0)this.emit('guard',b.x,p.y,p.side);
+      else{
+        const tier=Math.min(2,Math.floor((b.speed-BOOM_SPEED)/41));
+        if(divot(p,b.x,5+tier,1+b.mods.boom+tier))this.emit('boom',b.x,p.y,b.owner)
+      }
+    }
+    // A puck leaving a divot can run into the next lip, especially during
+    // a swipe. Finish that same return without reflecting back into the cut.
+    const clearance=H/2+SHARD_CATCH+ballExtra(b)+.001;
+    if(b.vy*dir>0){
+      b.y=p.y+dir*clearance;
+      return
+    }
+    const depth=(b.y-p.y)*dir;
+    const trapped=b.nicked===p.side;
+    // If two edges close on the puck, save it only at the front lip.
+    // An isolated side hit still glances toward the goal.
+    const front=e.ny*dir>=.63||(trapped&&depth>=H/2);
+    if(!front){
+      const grazing=clamp(18+42*Math.max(0,e.ny*dir)+Math.abs(p.v)*.025,18,63);
+      launch(b,(Math.sign(e.nx)||Math.sign(b.vx)||1)*grazing,-dir);
+      if(trapped){
+        b.y=p.y-dir*(clearance+p.rows-H);
+        return
+      }
+      b.nicked=p.side;
+      // Leave room for another lip or a moving side to block this path.
+      b.x+=e.nx*.001;b.y+=e.ny*.001;
+      this.emit('nick',b.x,b.y,p.side);return;
+    }
+    {
+      // A flick survives gaps between touch samples. Keep the speed bonus to one flight.
+      const velocity=.72*p.stroke+.28*p.v;
+      const swipe=clamp(velocity/325,-1,1);
+      const offset=clamp((b.x-p.x)/(p.width/2),-1,1);
+      const chop=swipe*b.vx<0,drive=swipe*b.vx>0;
+      const m=p.mods,boost=this.overload;
+      b.mods=m;b.dented=false;
+      if(this.boiler){
+        const center=Math.abs(b.x-p.x)<8;
+        b.big=!!(center&&m?.wreck);
+        if(b.big){
+          // The new radius must start clear of this paddle and both walls.
+          b.x=clamp(b.x,20.0001,219.9999);
+          b.y=p.y+dir*(FACE+R+.001)
+        }
+        if(center&&m?.rivets&&rivet(p,this.balls))this.emit('weld',p.x,p.y,p.side);
+        b.mass=p.count;b.magnetSpent=false
+      }
+      const recent=p.flick*p.flickTime/FLICK_TICKS;
+      const swing=Math.abs(recent)>Math.abs(velocity)?recent:velocity;
+      b.spin=m?.spin&&Math.abs(swing)>=20 ? swing*(.00021+.00012*m.spin) : 0;
+      if(b.spin)p.spinFlash=.22;
+      const angle=.73*b.angle+23*offset+swipe*(chop?32:21)*(b.spin ? .55 : 1);
+      // Track permanent rally speed separately from the one-flight swipe bonus.
+      let base=b.speed-(b.bonus||0);
+      if(boost){
+        const taper=START/Math.max(START,base);
+        base+=(RETURN_GAIN+(m?.overload||0)*14)*taper
+      }else base=Math.min(TOP_SPEED,base+RETURN_GAIN);
+      const driveBonus=(drive?10:chop?-7:0)*Math.abs(swipe);
+      const swingBonus=m?.speed ? 14*m.speed*Math.min(1,Math.abs(swing)/410) : 0;
+      b.speed=clamp(base+driveBonus+swingBonus,START-5,boost?Infinity:TOP_SPEED);
+      b.bonus=b.speed-base;
+      launch(b,clamp(angle,-66,66),dir);
+      // If a fast carriage is sweeping across a corner, clear the exposed face.
+      if(trapped||(b.vx-p.v)*e.nx+b.vy*e.ny<0)b.y=p.y+dir*(H/2+SHARD_CATCH+ballExtra(b)+.001);
+      b.nicked=undefined;
+    }
+    b.x+=e.nx*.0001;b.y+=e.ny*.0001;
+    b.owner=p.side;b.leg=++this.serial;b.through=false;this.stats.returns++;
+    if(p.mods?.charge){p.charge=Math.min(1,p.charge+.10*p.mods.charge*(1+paceBonus(b.speed)));p.spark=.18}
+    p.hit=.08;this.emit('return',b.x,b.y,p.side);
+  }
+  advance(dt){
+    for(let p of this.pads){
+      const old=p.x;p.x+=p.v*dt;
+      for(let beam of this.beams)if(beam.side!==p.side)this.burn(beam,old)
+    }
+    for(let b of this.balls){
+      let prev=b.y;b.x+=dt*b.vx;b.y+=dt*b.vy;
+      let p=this.pads[b.vy>0?1:0],line=p.y+(p.side?10:-10);
+      if(!b.through&&(p.side?prev<=line&&b.y>line:prev>=line&&b.y<line)&&Math.abs(p.x-b.x)<p.width/2){
+        b.through=true;this.emit('slip',b.x,line,p.side)
+      }
+    }
+  }
+  point(loser,demolition=false,hole=false){
+    this.blasts.length=0;this.phase='goal';this.timer=loser<0?.65:1.2;this.beams.length=this.echoes.length=0;this.last=loser<0?-1:1-loser;
+    if(loser>=0){this.serveTo=loser;this.pads[this.last].score++}
+    this.stats.rallies.push(this.live);
+    if(demolition)this.stats.demos++;else if(hole)this.stats.holes++;
+    this.emit('goal',120,this.last?392:40,this.last,demolition);
+    this.balls.length=0;this.boxes.length=0;
+  }
+  destroyed(){
+    const a=!this.pads[0].count,b=!this.pads[1].count;
+    if(a||b){this.point(a&&b?-1:a?0:1,true);return true}
+    return false;
+  }
+  physics(dt){
+    let remaining=dt;
+    for(let step=0;remaining>1e-10&&step<24;step++){
+      let t=Infinity;
+      for(let b of this.balls)t=Math.min(t,nextEvent(b,this.pads,this.boxes,remaining));
+      if(t>remaining){this.advance(remaining);this.destroyed();return}
+      this.advance(t);remaining-=t;
+      const n=this.balls.length;
+      for(let i=0;i<n;i++){
+        let b=this.balls[i],e=b.event;
+        if(b.retire||e.t>t+EPS||e.kind==='exit')continue;
+        if(e.kind==='paddle'&&(this.beams.length||n>1)){
+          // A moving cell can melt between the sweep and the instant of contact.
+          sweepMask(b.probe,b,e.target,0);
+          if(!b.probe.found)continue;
+          e.nx=b.probe.nx;e.ny=b.probe.ny;
+        }
+        this.contact(b,e);
+      }
+      let lost=0,hole=false;
+      for(let i=n-1;i>=0;i--){
+        let b=this.balls[i],e=b.event;
+        if(b.retire){this.balls.splice(i,1);continue}
+        if(e.kind!=='exit'||e.t>t+EPS)continue;
+        lost|=1<<e.side;hole=hole||b.through;
+        if(b.trait==='mine'){
+          this.blasts.push({x:b.x,side:e.side,age:0});this.emit('blast',b.x,this.pads[e.side].y,e.side);
+        }
+        this.balls.splice(i,1);
+      }
+      if(this.destroyed())return;
+      if(!this.balls.length){this.point(lost===3?-1:lost-1,false,hole);return}
+      if(n>1&&this.balls.length===1)this.balls[0].highlight=.33;
+    }
+    if(remaining>0)this.advance(remaining);
+  }
+  step(){
+    if(this.phase==='over')return;
+    this.clock+=DT;
+    if(this.phase==='goal'){
+      if((this.timer-=DT)<EPS){
+        if(this.pads.some(p=>p.score>=this.limit))this.phase='over';else this.serve()
+      }
+      return;
+    }
+    const live=this.phase==='live';
+    if(live){
+      this.live+=DT;
+      if(this.ai&&this.think--<=0){pilot(this,this.pads[0]);this.think=this.stage===3?18:22}
+      for(let p of this.pads){
+        if(p.warning>0&&(p.warning-=DT)<=EPS){p.warning=0;p.fire=true}
+        p.shield=Math.max(0,p.shield-DT);
+        if(p.pending)weld(p,this.balls,true);
+      }
+      if(this.blasts.length)this.expandBlasts();
+      for(let i=this.beams.length-1;i>=0;i--)if(this.beams[i].life<=0)this.beams.splice(i,1);
+      for(let i=this.echoes.length-1;i>=0;i--){
+        const e=this.echoes[i];
+        if(--e.delay<=0){
+          this.pulse(e.side,muzzle(this.pads[e.side]),e.w,'echo',e.life);
+          this.echoes.splice(i,1)
+        }
+      }
+      for(let p of this.pads){
+        if(p.fire&&!p.burst)this.shoot(p);
+        else if(p.burst&&--p.cool<=0)this.firePulse(p)
+      }
+      // Moving the shooter ends a drill before its next damage tick.
+      for(let i=this.beams.length-1;i>=0;i--){
+        const beam=this.beams[i];
+        if(beam.kind!=='drill')continue;
+        const p=this.pads[beam.side];
+        if(Math.abs(steer(p,p.aim)-p.x)>EPS){this.beams.splice(i,1);continue}
+        beam.w=drillWidth(p.count,DRILL_TICKS-beam.life+1)
+      }
+      for(let beam of this.beams)this.burn(beam);
+      if(this.destroyed())return;
+    }
+    for(let p of this.pads){
+      p.fire=false;
+      const cpuSpeed=this.stage===3?325:300;
+      const speed=this.online?410:p.side?(this.boiler?BOILER_SPEED:paddleSpeed(p.mods)):
+        cpuSpeed*(1+.2*(p.mods?.speed||0));
+      p.v=clamp((steer(p,p.aim)-p.x)/DT,-speed,speed);
+      p.stroke+=.22*(p.v-p.stroke);
+      if(p.mods?.spin||p.mods?.speed){
+        if(p.flickTime>0)p.flickTime--;
+        if(Math.abs(p.v)>=20&&(p.v*p.flick<=0||Math.abs(p.v)>=Math.abs(p.flick)*p.flickTime/FLICK_TICKS)){
+          p.flick=p.v;p.flickTime=FLICK_TICKS
+        }
+        p.spinFlash=Math.max(0,p.spinFlash-DT)
+      }
+      p.tick=Math.max(0,p.tick-DT);p.flash=Math.max(0,p.flash-DT);p.hit=Math.max(0,p.hit-DT);
+      p.spark=Math.max(0,p.spark-DT);
+      if(live){
+        const rate=p.v===0&&p.mods?.steam?1+.2*p.mods.steam:1;
+        p.charge=Math.min(1,p.charge+rate*DT/CHARGE)
+      }
+      const active=p.charge>=1-EPS?p.held:'';
+      if(active&&!p.loaded)p.flash=.36;
+      p.loaded=active;
+      if(p.dirty){
+        p.dirty=false;
+        for(let i=0;i<p.heat.length;i++)if(p.heat[i]){
+          p.heat[i]=Math.sign(p.heat[i])*Math.max(0,Math.abs(p.heat[i])-DT);p.dirty=true;
+        }
+      }
+    }
+    if(!live){
+      for(let p of this.pads)p.x+=p.v*DT;
+      if((this.timer-=DT)<EPS){this.phase='live';this.emit('serve',120,216,-1)}
+      return;
+    }
+    for(let i=this.boxes.length-1;i>=0;i--){
+      const c=this.boxes[i];
+      if((c.age+=DT)>=(c.life||10)){
+        this.boxes.splice(i,1);
+        this.emit('retract',c.x,c.y,-1,c.type)
+      }
+    }
+    if(this.live>=this.nextBox){this.spawn();this.nextBox+=BOX_PERIOD}
+    for(let b of this.balls){
+      b.trail[b.ptr]=b.x;b.trail[b.ptr+1]=b.y;b.ptr=(b.ptr+2)%20;
+      b.highlight=Math.max(0,b.highlight-DT);
+      if(b.y>82&&b.y<350)b.burned=undefined;
+      // Bend by distance travelled. Puck speed changes the flight time, not the curve.
+      if(b.spin){
+        const ds=b.speed*DT;
+        b.angle=clamp(b.angle+b.spin*ds,-66,66);
+        b.spin*=Math.max(0,1-ds/240);
+        if(!b.swirl)launch(b,b.angle,b.dir)
+      }
+      if(b.mods?.magnet&&!b.magnetSpent)attract(b,this.boxes);
+      if(b.swirl){
+        b.age=(b.age+DT)%(2/3);
+        let base=b.angle;launch(b,clamp(base+Math.sin(3*Math.PI*b.age)*16,-69,69),b.dir);b.angle=base;
+      }
+    }
+    // Split only live-beam ticks to bound motion before a new cut to <1 cell.
+    if(this.beams.length){
+      const micro=Math.ceil(Math.max(paddleSpeed(this.mods),Math.abs(this.pads[0].v))*DT);
+      for(let i=0;i<micro&&this.phase==='live';i++)this.physics(DT/micro);
+      for(let beam of this.beams)beam.life--;
+    }else this.physics(DT);
+  }
+}
+
+const teams=['#ff405b','#14e6ff'],gold='#ffb330',ivory='#fff5d8',mint='#74ffac';
+const colors={grow:mint,repair:mint,guard:mint,minus:'#ff8171',pulse:'#ff72d7',comb:'#ff85c2',clamp:'#c5acff',fireball:'#ff9535',
+  twin:'#f598ff',echo:'#7cdcff',boost:gold,split:'#b696ff',mine:'#ff5034',swerve:'#f3ec52',speed:'#65bfff'};
+const mutedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+
+// Each icon is seven rows of seven bits. Its colored
+// edge tracks the team while the foreground identifies the part.
+const symbols=[
+ [[72,36,18,9,18,36,72],[6,12,24,63,6,12,24],[62,65,93,85,81,30,0],[119,0,127,0,119,0,127],[28,34,73,85,73,34,28],[0,34,85,85,85,34,0],[8,42,9,127,9,42,8]],
+ [[127,65,85,65,127,0,127],[42,84,42,0,127,65,62],[28,20,127,65,127,20,28],[8,28,8,62,8,127,8],[28,20,62,54,119,127,127],[28,62,127,127,127,62,28],[99,99,65,65,65,34,28]],
+ [[30,33,77,81,94,32,62],[17,34,68,127,17,34,68],[65,93,73,107,73,93,65],[34,34,42,8,42,34,34],[28,34,65,65,65,34,28],[67,70,76,88,112,88,76],[65,99,54,28,54,99,65]],
+ [[8,42,28,127,28,42,8],[65,34,20,8,20,34,65],[73,42,28,127,28,42,73],[8,8,42,107,42,8,8],[65,65,34,28,8,8,8],[65,81,121,93,121,81,65],[8,28,8,8,73,42,28]],
+ [[62,34,34,62,54,62,28],[8,8,28,62,119,62,28],[42,28,42,65,28,8,0],[8,42,42,107,107,65,65],[8,28,54,103,119,62,28],[0,99,119,127,62,28,0],[34,8,73,28,62,127,0]]
+];
+const paints=[
+ ['#68edff','#ffd451','#68ffbf','#ff66b8','#7eeaff','#ffb331','#cdeeff'],
+ ['#d6e8ff','#ffbd54','#64ff9f','#ff6f49','#ffda91','#65e9e1','#7aff92'],
+ ['#cfa3ff','#ff6ebc','#6cedff','#ff9ddd','#dda5ff','#fff28f','#9effe8'],
+ ['#ffab44','#9ae2ff','#d1bbff','#ff6888','#8cffe3','#ff994d','#f1e0ff'],
+ ['#b6ff56','#5af8ad','#ff9843','#e2ff5f','#91fe5c','#ffdb4e','#abfcd4']
+];
+function gearIcon(surface,id,slot,team){
+  const c=surface.getContext('2d');
+  c.clearRect(0,0,36,36);
+  c.fillStyle=teams[team];c.fillRect(0,0,3,10);c.fillRect(0,0,10,3);
+  c.fillRect(33,26,3,10);c.fillRect(26,33,10,3);
+  c.fillStyle=paints[id][slot];
+  symbols[id][slot].forEach((row,y)=>{
+    for(let x=0;x<7;x++)if(row&(64>>x))c.fillRect(4+4*x,4+4*y,4,4)
+  })
+}
+
+// Flat striking rail and a stepped trailing edge. In equal-geometry modes the
+// exposed steel under the wing fills the rest of the standard collision box.
+const wings=[{},{}];
+function paintWing(c,p,solo){
+  const m=p.mods||{},side=p.side,half=p.width/2,cache=wings[side];
+  if(cache.width!==p.width||cache.speed!==m.speed||cache.spin!==m.spin||
+      cache.charge!==m.charge||cache.rifle!==m.rifle||cache.solo!==solo){
+    Object.assign(cache,{width:p.width,speed:m.speed,spin:m.spin,charge:m.charge,
+      rifle:m.rifle,solo,skin:makeWing(half,side,m,solo)})
+  }
+  c.save();
+  if(!side){c.translate(0,H*4);c.scale(1,-1)}
+  c.drawImage(cache.skin,0,0);
+  if(p.spark||p.spinFlash||p.burst){
+    c.scale(4,4);c.translate(half,0);
+    c.fillStyle='#fffce8';
+    if(p.burst)c.fillRect(-3,1.75,6,1);
+    for(const d of [-1,1]){
+      if(p.spark)for(let i=0;i<m.charge;i++)c.fillRect((9+i*3)*d-1,2,2,2);
+      if(p.spinFlash)rotor(c,21*d,3,m.spin,true)
+    }
+  }
+  c.restore()
+}
+function rotor(c,x,y,rank,flash){
+  c.save();c.translate(x,y);c.fillStyle='#07132b';
+  c.fillRect(-2,-2.5,4,5);c.fillRect(-2.5,-2,5,4);
+  c.fillStyle=flash?'#fffad9':'#54ffb1';
+  for(let i=0;i<4;i++){
+    c.fillRect(flash ? .25 : -.5,-2,1.25,1.5);
+    if(rank>1)c.fillRect(-.75,-1.5,1,.75);
+    c.rotate(Math.PI/2)
+  }
+  c.restore()
+}
+function makeWing(half,side,m,solo){
+  const hull=sheet(half*8,H*4),c=hull.getContext('2d');
+  c.scale(4,4);c.translate(half,0);
+  const navy='#09122b',edge=teams[side],lit=side?'#aafaff':'#ffabb3';
+  const body=side?'#0664ac':'#c21b40',shade=side?'#06346d':'#740e32';
+  const bar=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  if(!solo){
+    bar(-half,0,half*2,H,'#414c68');bar(-half,10,half*2,1,'#7986a0');
+    bar(-half,11,half*2,1,'#1c2644');
+    for(let u=-half+2;u<half;u+=4)bar(u,6,2,3,'#162440')
+  }
+  for(const d of [-1,1]){
+    c.save();c.scale(d,1);
+    for(let u=0;u<half;u++){
+      const depth=wingDepth(half*2,half+u);
+      // A second taper in the paint keeps the swept outline visible over steel.
+      const bevel=Math.min(depth-1,Math.max(1.5,10-Math.floor(17*u/half)*.5));
+      bar(u,0,1,depth,'#525879');
+      bar(u,0,1,depth-.75,'#fff2d7');
+      bar(u,0,1,bevel,shade);bar(u,0,1,bevel-.75,body);
+      if(u>half-5)bar(u,depth-1.5,1,1,'#b7bed3')
+    }
+    bar(5,1,half-12,.5,side?'#098ac7':'#ec3155');
+    bar(17,1,4,.5,lit);bar(10,3,.75,.5,'#ccd3df');bar(11,3.5,.5,.5,'#ccd3df');
+    if(m.speed){
+      bar(half-8,1,7,3,navy);bar(half-7.5,1.5,6,2,'#0099d8');
+      bar(half-7,2,2+m.speed,1,'#87ffff');bar(half-6,2,1+m.speed,.5,'#fff')
+    }
+    for(let i=0;i<(m.charge||0);i++){
+      const x=8+i*3;
+      for(let j=0;j<3;j++){
+        bar(x-j*.5-.5,1.5+j,3,1,navy);
+        bar(x-j*.5,1.5+j,2,1,j?'#ff9b19':'#ffed82')
+      }
+    }
+    if(m.spin)rotor(c,21,3,m.spin,false);
+    c.restore()
+  }
+  bar(-half,0,half*2,.75,edge);bar(-half,.75,half*2,.25,lit);
+  if(m.rifle){
+    bar(-6,1,12,2.75,'#2c0b3a');bar(-4.5,1.5,9,1.5,'#ff2ca5');bar(-3,2,6,.5,'#fff3ff')
+  }
+  // Keep the bolt visible under the recessed emitter.
+  const bolt=[[1,2.5],[0,2],[-1,1.5],[-2,.5],[-3,2.5],[-.5,2],[-1,1],[-1.5,0],[-2,-1],[-2.5,-2]];
+  const step=m.rifle ? .625 : .875;
+  for(let i=0;i<bolt.length;i++){
+    const [x,end]=bolt[i];
+    bar(x,(m.rifle?4:1.25)+i*step,end-x,step+.125,'#fff6df')
+  }
+  return hull
+}
+function padLight(p,x,y){
+  if(!p.mods?.speed||p.count!==p.capacity||Math.abs(p.v)<30)return;
+  const dir=Math.sign(p.v),end=x-dir*p.width/2;
+  pen.save();pen.globalAlpha=Math.min(.9,Math.abs(p.v)/520);
+  for(let i=-1;i<=1;i++){
+    const len=(i?2:5)+p.mods.speed*2;
+    rect(end-dir*(len+1),y+(p.side?-3:3)+i*1.7-.5,dir*len,1,i?'#0eccf5':'#aaffff')
+  }
+  pen.restore()
+}
+function puckModules(b,x,y,time){
+  const m=b.mods;
+  if(!m)return;
+  if(b.spin&&Math.abs(b.spin)>.004){
+    const side=Math.sign(b.spin);
+    for(let i=9;i>=1;i--){
+      const k=(b.ptr+20-i*2)%20;
+      pen.globalAlpha=(10-i)*.095;
+      rect(b.trail[k]-side*3-1,b.trail[k+1]-1,2.5,2.5,mint)
+    }
+    pen.globalAlpha=1;rect(x-side*4.5-1,y-2,2,4,mint)
+  }
+  // Local +X points forward. Separate the nose, flanks and wake at phone size.
+  pen.save();pen.translate(x,y);pen.rotate(Math.atan2(b.vy,b.vx));
+  if(m.pierce){
+    for(const d of [-1,1]){
+      rect(-16,d*2.5-.6,12,1.2,'#12bce4');rect(-11,d*2.5-.6,7,1.2,b.spin?mint:'#adffff')
+    }
+    for(let i=0;i<4;i++)rect(4+i,i-3.5,1.1,7-2*i,i===0?'#71faff':'#fffbe4')
+  }
+  if(m.overload){
+    const phase=mutedMotion.matches ? .4 : (time*2.95)%1;
+    pen.globalAlpha=1-phase*.85;
+    circle(0,0,4.4+phase*2.6,'#8aefff',1.15);
+    pen.globalAlpha=1
+  }
+  if(m.boom&&b.speed>=BOOM_SPEED){
+    for(const d of [-1,1]){
+      pen.save();pen.scale(1,d);
+      rect(-2.5,5.4,5,1.8,'#ffce48');
+      for(const j of [-1,1])rect(j*3.25-.9,4,1.8,2.1,'#ff9328');
+      rect(-2,8.25,4,1.25,'#ffae20');
+      pen.restore()
+    }
+  }
+  pen.restore()
+}
+
+// Boiler's lit furnace spans the 16-column center reward zone. The actual
+// rear rows and shoulder extensions are drawn on the same grid as damage.
+const furnaces=[{},{}];
+function paintBoiler(c,p){
+  const cache=furnaces[p.side],m=p.mods||{},half=p.width/2;
+  if(cache.width!==p.width||cache.rows!==p.rows||cache.steam!==m.steam||
+     cache.rivets!==m.rivets||cache.drill!==m.drill){
+    Object.assign(cache,{width:p.width,rows:p.rows,steam:m.steam,rivets:m.rivets,
+      drill:m.drill,skin:makeBoiler(p,m)})
+  }
+  c.save();
+  if(!p.side){c.translate(0,p.rows*4);c.scale(1,-1)}
+  c.drawImage(cache.skin,0,0);
+  if(m.steam&&!p.v&&p.charge<1){
+    c.fillStyle='#fff3ab';
+    for(let j=0;j<m.steam;j++)for(const d of [-1,1])
+      c.fillRect((half+d*(12+j*3)-1)*4,12,8,13)
+  }
+  c.restore()
+}
+function makeBoiler(p,m){
+  const plate=sheet(p.width*4,p.rows*4),c=plate.getContext('2d');
+  const half=p.width/2,rim=teams[p.side],body=p.side?'#0963a8':'#bd1e3b';
+  const lit=p.side?'#65cfff':'#ff7584',dark='#08162a',iron='#859bb5';
+  const bar=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  c.scale(4,4);c.translate(half,0);
+  bar(-half,0,p.width,p.rows,dark);
+  for(const d of [-1,1]){
+    c.save();c.scale(d,1);
+    for(let x=8;x<half;x+=11){
+      const w=Math.min(11,half-x);
+      bar(x,1,w,10,iron);bar(x+.5,1,w-1,9,body);
+      bar(x+1,1,w-2,1,lit);bar(x+1,8,w-2,2,'#0d2644');
+      bar(x+1,8,w-2,.75,'#ffa342');
+      for(const u of [x+1,x+w-2.5]){
+        bar(u-.25,3,2,2,dark);bar(u,3,1.5,1.5,m.rivets?mint:'#c6d2dd');
+        bar(u,3,.75,.75,'#fff')
+      }
+      for(let i=0;i<3;i++)bar(x+3+i*1.5,5,1,2,dark)
+    }
+    if(m.steam)for(let j=0;j<m.steam;j++){
+      bar(10.5+j*3,2,3,5,dark);bar(11+j*3,3,2,3,'#ff9327')
+    }
+    for(let y=H;y<p.rows;y++){
+      bar(0,y,half,1,y%2?'#556b91':'#a9bdd0');
+      for(let x=3;x<half;x+=8)bar(x,y,1,1,dark)
+    }
+    c.restore()
+  }
+  bar(-8,1,16,10,'#713216');bar(-7.5,1,15,9,'#ffb541');
+  bar(-6.5,2,13,7,dark);
+  for(let i=-2;i<=2;i++){
+    bar(i*2.5-.75,3,1.5,5,'#ff6425');bar(i*2.5-.75,5,1.5,2.5,'#ffe091')
+  }
+  if(m.drill){
+    bar(-5,1,10,4,'#85251d');bar(-4,1.5,8,2.5,'#ff5134');bar(-3,2,6,1,'#fff9c8')
+  }
+  bar(-half,0,p.width,1,rim);
+  bar(-8,0,16,1,'#ffe497');
+  return plate
+}
+
+function previewDrill(x,y,t){
+  const w=drillWidth(N,Math.min(1,t%1.5*2)*DRILL_TICKS);
+  rect(x-w/2,y-11,w,11,'#ff5022');rect(x-w/2+1,y-11,w-2,11,'#ffe479');
+  rect(x-1,y-11,2,11,ivory)
+}
+
+const $=id=>document.getElementById(id);
+const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
+const sheet=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const bg=sheet(720,1296),panels=[sheet(WIDE*4,(H+3)*4),sheet(WIDE*4,(H+3)*4)],skins=[sheet(W*4,H*4),sheet(W*4,H*4)];
+let pen=ctx;
+function rect(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h)}
+function glow(x,y,r,c,a=1){
+  let g=pen.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,c);g.addColorStop(1,c+'00');
+  let old=pen.globalAlpha;pen.globalAlpha=old*a;rect(x-r,y-r,r*2,r*2,g);pen.globalAlpha=old;
+}
+function circle(x,y,r,c,width=.65){
+  pen.lineWidth=width;pen.strokeStyle=c;pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);pen.stroke()
+}
+const glyphs={
+ J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],Q:[14,17,17,17,21,18,13],
+ X:[17,17,10,4,10,17,17],Z:[31,1,2,4,8,16,31],
+ 6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],
+ '.':[0,0,0,0,0,6,6],'/':[1,1,2,4,8,16,16],'%':[17,18,2,4,8,9,17],
+ '+':[0,4,4,31,4,4,0],'-':[0,0,0,31,0,0,0],
+ B:[30,17,17,30,17,17,30],M:[17,27,21,21,17,17,17],
+ P:[30,17,17,30,16,16,16],O:[14,17,17,17,17,17,14],N:[17,25,25,21,19,19,17],
+ G:[15,16,16,23,17,17,15],L:[16,16,16,16,16,16,31],A:[14,17,17,31,17,17,17],
+ S:[15,16,16,14,1,1,30],E:[31,16,16,30,16,16,31],R:[30,17,17,30,20,18,17],
+ W:[17,17,17,17,21,21,10],I:[31,4,4,4,4,4,31],T:[31,4,4,4,4,4,4],H:[17,17,17,31,17,17,17],
+ U:[17,17,17,17,17,17,14],D:[30,17,17,17,17,17,30],V:[17,17,17,17,17,10,4],
+ Y:[17,17,10,4,4,4,4],C:[15,16,16,16,16,16,15],F:[31,16,16,30,16,16,16],
+ 0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[30,1,1,14,16,16,31],3:[30,1,1,14,1,1,30],4:[17,17,17,31,1,1,1],5:[31,16,16,30,1,1,30],
+ ' ':[0,0,0,0,0,0,0]
+};
+function letters(word,x,y,s,c,bold=0){
+  let left=x-(word.length*6-1)*s/2-bold/2;
+  for(let ch of word){
+    let g=glyphs[ch];
+    for(let j=0;j<7;j++)for(let i=0;i<5;i++)if(g[j]&(16>>i)){
+      const sx=canvas.width/240,sy=canvas.height/432;
+      const xx=Math.round((left+i*s)*sx),yy=Math.round((y+j*s)*sy);
+      rect(xx/sx,yy/sy,(Math.round((left+i*s+s+bold)*sx)-xx)/sx,(Math.round((y+j*s+s)*sy)-yy)/sy,c)
+    }
+    left+=6*s;
+  }
+}
+function logo(word,y,s,hot=false){
+  let g=pen.createLinearGradient(0,y,0,y+s*7);
+  let palette=hot?['#fff5a9','#ffba45','#ff792a','#ff4b21','#da3114']:['#ffffff','#e7f7ff','#b7d9e3','#84a7b9','#608499'];
+  [0,.18,.49,.50,1].forEach((f,i)=>g.addColorStop(f,palette[i]));
+  letters(word,120,y+5,s,'#000005',s*.35);
+  letters(word,120,y+2.8,s,hot?'#691e11':'#233544',s*.35);
+  letters(word,120,y+.9,s,hot?'#a23710':'#577184',s*.35);
+  letters(word,120,y-.55,s,hot?'#fff5b2':'#ffffff',s*.35);
+  letters(word,120,y,s,g,s*.35)
+}
+function makeArt(){
+  pen=bg.getContext('2d');pen.scale(3,3);pen.imageSmoothingEnabled=true;
+  rect(0,0,240,432,'#040a11');
+  glow(120,200,185,'#102331',.46);
+  let seed=9,rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);
+  for(let j=0;j<450;j++){
+    const x=12+rand()*216,y=40+rand()*352;
+    if(Math.abs(x-120)>77||rand()<.15)rect(x|0,y|0,1+Math.floor(rand()*2),1,'#14243162');
+  }
+  pen.globalAlpha=.64;
+  for(let x=13;x<228;x+=5)rect(x,215.65,1.5,.7,'#54727d');
+  pen.globalAlpha=1;
+  // Only the peripheral machinery comes from the concept. Every moving part is drawn independently.
+  pen.drawImage(foundry,0,112,32,1440,0,36,12,360);
+  pen.drawImage(foundry,855,112,32,1440,228,36,12,360);
+  // Desaturate the decorative rail paint. Only active elements use team colors.
+  const rails=pen.getImageData(0,0,bg.width,bg.height),rgb=rails.data;
+  for(let i=0;i<rgb.length;i+=4){
+    const x=i/4%bg.width;if(x>=36&&x<684)continue;
+    const l=(rgb[i]+rgb[i+1]+rgb[i+2])*.26;
+    rgb[i]=l*.8;rgb[i+1]=l;rgb[i+2]=l*1.15
+  }
+  pen.save();pen.resetTransform();pen.putImageData(rails,0,0);pen.restore();
+  for(let side of [0,1]){
+    let c=skins[side].getContext('2d');
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    if(!side){c.translate(0,48);c.scale(1,-1)}
+    c.drawImage(ingot,315,69,906,128,0,0,W*4,H*4);
+    let im=c.getImageData(0,0,W*4,H*4),data=im.data;
+    for(let i=0;i<data.length;i+=4){
+      let r=data[i],g=data[i+1],b=data[i+2];
+      if(g-r>5){
+        data[i]=side?r:Math.min(255,g*1.42);
+        data[i+1]=side?g*1.23:g*.38+r*.67;
+        data[i+2]=side?b*1.18:r*.72+b*.1;
+      }
+    }
+    c.putImageData(im,0,0);
+  }
+  pen=ctx;
+}
+const inactive='#84909b';
+function weaponTint(p){
+  if(p.charge<1-EPS)return inactive;
+  const tint=colors[p.held],white=clamp(p.flash/.24,0,1);
+  if(!white)return tint;
+  return '#'+tint.slice(1).match(/../g).map(hex=>{
+    const n=parseInt(hex,16);
+    return Math.round(n+(255-n)*white).toString(16).padStart(2,'0');
+  }).join('');
+}
+function icon(type,x,y,col=colors[type]){
+  const rows={
+    pulse:[127,0,0,127,0,0,127],grow:[0,34,99,127,99,34,0],minus:[28,34,65,127,65,34,28],
+    comb:[85,85,85,85,85,85,85],clamp:[99,99,107,107,107,99,99],
+    fireball:[8,12,28,54,119,119,62],
+    repair:[28,28,127,127,127,28,28],guard:[28,127,119,119,62,28,8],
+    twin:[54,54,54,54,54,54,54],echo:[28,34,73,85,73,34,28],boost:[14,28,56,127,14,28,24],split:[99,99,34,54,28,8,8],
+    mine:[42,28,119,54,119,28,42],swerve:[12,18,42,36,18,9,6],speed:[8,28,54,99,8,28,54]
+  }[type];
+  if(!rows)return;
+  for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(rows[j]&(64>>i))rect(x-4.2+i*1.2,y-4.2+j*1.2,1.21,1.21,col);
+}
+// The top plate moves through a fixed opening in the court. Clip it at
+// the near lip and close the metal shutters once the icon is underneath.
+function box(c,clock,drop=0){
+  const {x,y,type}=c;
+  const age=clock-(c.born??(clock-1));
+  const up=mutedMotion.matches?1:clamp(age/.36,0,1);
+  let opening=1,depth=0;
+  if(drop>0){
+    opening=clamp((1-drop)/.34,0,1);
+    depth=clamp(drop/.72,0,1)**1.6;
+  }else if(up<1){
+    opening=clamp(up/.30,0,1);
+    const t=clamp((up-.13)/.87,0,1);
+    depth=(1-t)**2*(1-3.2*t)
+  }
+  const lip=Math.round(10*opening);
+  if(!lip)return;
+  const offset=Math.round(depth*18);
+  pen.save();
+  if(up<1||drop){
+    rect(x-10,y-lip,20,lip*2+1,'#01050a');
+    rect(x-9,y-lip,18,1,'#253641');
+    rect(x-9,y+lip,18,1,'#526978');
+    for(let dx of [-10,9])rect(x+dx,y-lip,1,lip*2,'#293e4b');
+    pen.beginPath();pen.rect(x-9,y-lip-Math.max(0,-offset),18,lip*2+Math.max(0,-offset));pen.clip();
+    for(let j=-8;j<lip;j+=4)for(let dx of [-9,8])rect(x+dx,y+j,1,2,'#455360');
+  }
+  pen.translate(0,offset);
+  rect(x-7,y+7,14,3,'#05090d');
+  rect(x-6,y+8,12,1,'#263545');
+  rect(x-8,y-7,16,16,'#010509');rect(x-8,y-8,16,15.5,'#405363');
+  rect(x-7,y-8,14,1,'#9bb2b9');rect(x-6.5,y-6.5,13,13,'#0b1823');rect(x-5.5,y-5.5,11,11,'#1b2a35');
+  for(let dx of [-7,5])for(let dy of [-7,5]){
+    rect(x+dx,y+dy,2,2,'#bf782c');rect(x+dx,y+dy,1,1,'#ffe2a0')
+  }
+  if(colors[type]===mint){
+    rect(x-7,y-7,14,14,'#2a9a68');rect(x-6,y-6,12,12,'#063b2c');
+    rect(x-5,y-7,10,1,mint);
+  }
+  glow(x,y,7,colors[type],.10);icon(type,x,y);
+  if(offset>0)rect(x-8,y-8,16,16,offset>7?'#01071299':'#01071245');
+  pen.restore()
+}
+function paddleBody(p,x,y,pilot,showcase=false){
+  const W=p.width,H=p.rows,N=W*H,HALF=W/2;
+  const s=p.side,col=teams[s],mask=p.shape;
+  const c=panels[s].getContext('2d');
+  c.clearRect(0,0,W*4,H*4);
+  if(pilot===0)paintWing(c,p,showcase||!!mask);else if(pilot===BOILER)paintBoiler(c,p);
+  else c.drawImage(skins[s],0,0,W*4,H*4);
+  if(p.shield||p.hit){
+    c.globalCompositeOperation='source-atop';
+    c.fillStyle=p.shield?'#ffd75880':'#ffffff66';c.fillRect(0,0,W*4,H*4);
+    c.globalCompositeOperation='source-over'
+  }
+  if(p.count<p.capacity||p.dirty){
+    for(let i=0;i<N;i++){
+      const a=i%W,b=i/W|0,u=a*4,v=b*4;
+      if(!p.cells[i]){
+        if(!mask||mask[i])c.clearRect(u,v,4,4);
+        continue
+      }
+      const l=a&&!p.cells[i-1]&&(!mask||mask[i-1]),r=a<W-1&&!p.cells[i+1]&&(!mask||mask[i+1]),
+        up=b&&!p.cells[i-W]&&(!mask||mask[i-W]),down=b<H-1&&!p.cells[i+W]&&(!mask||mask[i+W]);
+      const grain=(a*71+b*29+a*b)%7;
+      if(l||r||up||down){
+        // Cold cuts stay dark, scalloped, with a copper ridge on solid cells only.
+        c.fillStyle=grain<4?'#3b1b19':'#572b22';c.fillRect(u,v,4,4);
+        c.fillStyle=grain%3?'#b85e32':'#ff9551';
+        if(l||r)c.fillRect(u+(l?0:2),v,grain%2+1,4);
+        if(up||down)c.fillRect(u,v+(up?0:2),4,2);
+        c.fillStyle='#190f16';c.fillRect(u+(grain%3),v+2,2,1)
+      }
+      if(p.shards[a]){
+        c.fillStyle=b===0||b===H-1?'#fff3c9':col;c.fillRect(u+1,v,2,4)
+      }
+      const t=p.heat[i];
+      if(t){
+        c.fillStyle=t<0?'#84ffbc':t>1.35?'#fff7aa':t>.84?'#ffab20':t>.42?'#ff5713':'#d02d0c';
+        c.globalAlpha=t<0?Math.min(-t*3,1):Math.min(1,t*3);c.fillRect(u,v,4,4);
+        if(t>.18){c.fillStyle=grain<3?'#ffda49':'#ff671e';c.fillRect(u,v+(grain%3),4,2)}
+        c.globalAlpha=1;
+      }
+    }
+  }
+  padLight(p,x,y);
+  pen.drawImage(panels[s],0,0,W*4,H*4,x-HALF,y+(s?-6:6-H),W,H);
+}
+function drawPad(p,pilot,showcase=false){
+  const s=p.side,col=teams[s],x=Math.round(p.x*3)/3,y=p.y,armed=p.held;
+  paddleBody(p,x,y,pilot,showcase);
+  let rail=s?389:43,gun=muzzle(p);
+  const loaded=armed&&p.charge>=1-EPS,accent=armed?weaponTint(p):col;
+  if(p.shield>0){
+    let sx=clamp(gun,25,215);
+    rect(sx-12,rail+(s?1:-2.5),24*Math.min(1,p.shield/3.5),1.5,gold)
+  }
+  const spots=!loaded?[gun]:armed==='twin'?[gun-15,gun+15]:armed==='clamp'?[gun-7,gun+7]:armed==='comb'?[-10,-5,0,5,10].map(dx=>gun+dx):[gun];
+  for(let at of spots){
+    if(at<12||at>228)continue;
+    rect(at-2,rail-1,4,2,accent);rect(at-.5,rail-1,1,2,'#fff');
+    if(p.warning){
+      glow(at,y+6,15,'#ff4311',.93);
+      rect(at-1,y+6,2,8,'#ffbf6a');
+      for(let row=79;row<366;row+=13)rect(at-.45,row,.9,4,'#ff73328c');
+    }
+    if(loaded){
+      const z=y+(s?-8:8);
+      glow(at,z,10,accent,.42);
+      rect(at-(armed==='comb'?1.5:4),z-1,armed==='comb'?3:8,2,accent);rect(at-1,z-1.5,2,3,ivory)
+    }
+  }
+  if(armed){
+    let gx=clamp(gun,20,220),gy=s?385:47;
+    if(loaded)glow(gx,gy,12+14*p.flash,accent,.37+p.flash);
+    rect(gx-5.5,gy-5,11,10,'#04101a');icon(armed,gx,gy,accent);
+    if(p.flash>0)circle(gx,gy,6+p.flash*11,accent)
+  }else if(p.charge>=1-EPS){glow(gun,rail,6,col,.35)}
+}
+function drawBeams(g){
+  pen.save();pen.beginPath();pen.rect(12,39,216,354);pen.clip();
+  for(let f of g.beams){
+    const x=f.x-f.w/2,y=f.side?52:64,h=316;
+    let color=f.kind==='drill'?'#ff6528':colors[f.kind]||teams[f.side];
+    if(f.kind==='pulse'){
+      // A short train of pink dashes stops at the target face.
+      for(let k=0;k<304;k+=14){
+        const row=f.side?368-k-8:64+k;
+        rect(x,row,f.w,8,color);rect(x+1,row,1,8,ivory)
+      }
+      continue
+    }
+    // The hard-edged colored rectangle IS the damaging strip. No wider halo.
+    rect(x,y,f.w,h,color);
+    rect(x+f.w*.24,y,f.w*.52,h,ivory);
+    rect(x+f.w*.36,y,f.w*.28,h,'#ffffff');
+    if(f.kind==='drill'){
+      for(let j=f.life%8;j<h;j+=8)rect(x+1,y+j,Math.max(1,f.w-2),1,'#ffb32e')
+    }
+    if(f.kind==='boost'||f.kind==='echo'){
+      const d=f.kind==='echo'?10:18;
+      for(let k=y+(f.life*2)%d;k<y+h-3;k+=d)rect(x,k,f.w,2,ivory)
+    }
+  }
+  for(let e of g.echoes){
+    const x=muzzle(g.pads[e.side]),y=e.side?361:71;
+    circle(x,y,3+e.delay*.14,colors.echo,1.55);
+    rect(x-1,y-1,2,2,ivory);
+  }
+  pen.restore()
+}
+function puck(b,pilot,time){
+  const hot=b.trait==='fireball',c=hot?colors.fireball:b.trait==='mine'?'#ff5234':b.swirl?'#ffed5e':teams[b.owner]||ivory;
+  for(let i=9;i>=1;i-=2){
+    let j=(b.ptr+20-i*2)%20;
+    pen.globalAlpha=(10-i)*.055;rect(b.trail[j]-1,b.trail[j+1]-1,3-i*.21,3-i*.21,c);
+  }
+  pen.globalAlpha=1;glow(b.x,b.y,12,c,.23);
+  let x=Math.round(b.x*3)/3,y=Math.round(b.y*3)/3;
+  puckModules(b,x,y,time);
+  if(b.big){pen.save();pen.translate(x,y);pen.scale(2,2);pen.translate(-x,-y)}
+  if(b.mods?.weight){
+    for(let i=-1;i<=1;i++)rect(x+i*1.6-.5,y+(b.vy>0?-5.5:4.5),1,1.25,'#ffb432')
+  }
+  if(b.mods?.magnet)for(const d of [-1,1])rect(x+5*d-.6,y-1.5,1.2,3,mint);
+  if(hot){
+    glow(x,y,17,'#ff5e10',.57);
+    const dx=b.vx/(b.speed||1),dy=b.vy/(b.speed||1);
+    for(let k=4;k>0;k--){
+      const z=k*2.8,drift=Math.sin(b.ptr*.38+k*2)*k*.55,w=7-k;
+      rect(x-dx*z+dy*drift-w/2,y-dy*z-dx*drift-w/2,w,w,k>2?'#ff5222':'#ffbe31')
+    }
+  }
+  if(b.highlight>0)circle(x,y,6+13*b.highlight,c);
+  if(b.trait==='mine'){
+    for(let i=0;i<8;i++){let a=i*Math.PI/4;rect(x+5*Math.cos(a)-1,y+5*Math.sin(a)-1,2,2,c)}
+  }
+  // Ownership stays legible even under Mine, Fireball and Swerve.
+  const rim=teams[b.owner]||ivory;
+  rect(x-4,y-2.5,8,5,rim);rect(x-2.5,y-4,5,8,rim);rect(x-3.4,y-3.4,6.8,6.8,rim);
+  if(b.trait==='mine'){
+    rect(x-2.7,y-2.7,5.4,5.4,'#1c0e17');rect(x-1,y-1,2,2,ivory)
+  }else{
+    rect(x-3,y-2,6,4,ivory);rect(x-2,y-3,4,6,ivory);
+    if(pilot===0&&b.owner>=0){
+      // Leave trait colors and symbols clear when a brick changes the puck.
+      for(let i=-2;i<=2;i++)rect(x+i-.7,y-i-.65,1.55,1.45,b.owner?'#142648':'#650f27')
+    }
+    if(pilot===BOILER&&b.owner>=0){
+      for(let i=-1;i<=1;i++)rect(x+i*1.75-.5,y-1.75,1,3.5,b.owner?'#0a2448':'#561b2c')
+    }
+    if(hot)rect(x-2,y-2,4,4,'#fff983');
+    if(b.swirl)rect(x-.7,y-1,2,2,'#613e00')
+  }
+  if(b.swirl){
+    for(let k=0;k<2;k++){
+      const a=b.age*3*Math.PI+k*Math.PI;
+      rect(x+6*Math.cos(a)-1,y+6*Math.sin(a)-1,2,2,colors.swerve)
+    }
+  }
+  if(b.big)pen.restore()
+}
+function drawFx(){
+  for(let f of fx){
+    if(f.kind==='retract')continue;
+    let a=f.left/f.d;
+    pen.globalAlpha=a;
+    if(f.kind==='blast'){
+      const radius=BLAST*(1-a);
+      pen.globalAlpha=.4;circle(f.x,f.y,BLAST,f.color,1);
+      pen.globalAlpha=1;glow(f.x,f.y,radius+1,f.color,.48);
+      circle(f.x,f.y,radius,'#ff642e',4);circle(f.x,f.y,radius,ivory,1.5);
+    }else if(f.kind==='pickup'){
+      const t=1-a*a;
+      pen.globalAlpha=1;icon(f.type,f.x+(163-f.x)*t,f.y+((f.side?412:20)-f.y)*t)
+    }else if(f.kind==='ring'){circle(f.x,f.y,f.r*(1-a),f.color,1+a)}
+    else if(f.kind==='bit')rect(Math.round(f.x),Math.round(f.y),f.r,f.r,f.color);
+    else if(f.kind==='goal'){rect(12,f.y-1,216,2,f.color);glow(120,f.y,75,f.color,.38)}
+  }
+  pen.globalAlpha=1;
+}
+function draw(g,state,ready,now){
+  ctx.setTransform(canvas.width/240,0,0,canvas.height/432,0,0);ctx.imageSmoothingEnabled=false;
+  pen=ctx;
+  if(state==='shop'){drawShop(now);return}
+  ctx.drawImage(bg,0,0,240,432);
+  if(['title','queue','pilot','preview'].includes(state)){lobby(g,state,now);return}
+  const offset=opponentDrop(g,state);
+  $('pause').style.transform='translateY('+(offset*scale)+'px)';
+  for(const p of g.pads){
+    pen.save();if(!p.side)pen.translate(0,offset);
+    const pilot=pilotFor(g,p.side);consoleBar(p,pilot);drawPad(p,pilot);
+    pen.restore()
+  }
+  if(state!=='play'){
+    rect(12,69,216,294,'#030910');
+    glow(120,151,110,'#203448',.55);
+    const won=g.online?g.won:g.pads[1].score>=g.limit;
+    if(state==='pause')logo('PAUSED',115,3.3);else logo(won?'YOU WIN':'YOU LOSE',151,3.9,!won);
+    if(!mutedMotion.matches)for(let i=1;i<27;i++){
+      let x=17+((i*73)%206),y=360-(now*(4+i%9)+i*39)%287;
+      if(x<31||x>209){pen.globalAlpha=.37+.26*Math.sin(now+i);rect(x,y,1,1,i%3?gold:'#30bcbf')}
+    }
+    pen.globalAlpha=1;
+  }else{
+
+    for(let f of fx)if(f.kind==='retract')box(f,g.clock,1-f.left/f.d);
+    for(let c of g.boxes)box(c,g.clock);
+    drawBeams(g);drawFx();
+    for(let b of g.balls)puck(b,b.owner<0?null:pilotFor(g,b.owner),g.clock);
+    if(g.phase==='serve'||ready>0){
+      if(g.online&&g.round===1&&g.phase==='serve'&&!ready){
+        const count=Math.ceil(g.timer-EPS);
+        rect(102,192,36,48,'#04121f');
+        circle(120,216,22,teams[1],1.2);
+        letters(String(Math.max(1,count)),120,202,4,ivory,.35)
+      }else if(ready>0)circle(120,216,6+18*ready,'#cfe7ed');
+      else for(let b of g.balls)circle(b.x,b.y,6+18*g.timer,'#cfe7ed')
+    }
+    if(g.phase==='goal'){
+      if(g.last>=0)celebration(pilotFor(g,g.last),g.last,1.2-g.timer,g.pads[1].score,g.pads[0].score);
+      else logo('TIE',206,3.3)
+    }
+  }
+}
+
+// Workshop-only design record, 30 December 2026. Jett and Boiler are live. The other
+// pilots use her slot budgets as proposals and never enter the match roster.
+// A route lists ranks in shop order, first four paddle, last three puck.
+const builds=[
+ {name:'Jett',style:'Speed',accent:'#56edfc',
+  plan:'Sweep across the return to build speed. Catch a Fireball on the deep center if you can. One direct hit can open a hole in a thin wing.',
+  routes:[
+   ['Crossfire','1211000','Swipe into a fast return, then sweep the nine pulses across moving metal. Return Charge pays for the next burst.'],
+   ['Impact','0000211','Overload pushes through the Boom threshold. Pierce keeps the puck on course through bricks. Aim the next hit into the first dent.']],
+  growth:'Start with Overload II, Sonic Boom and Pierce for 210. Buy Return Charge after duel one, then add the rifle and speed after duel two. A longer rally feeds both dent damage and laser charge.',
+  counter:'Send Fireballs wide. Every rally also sends Jett’s own speed back at her.',
+  parts:[
+   ['Paddle Speed','Each rank adds 20% base movement speed and up to 14 px/s to a swipe for one flight.'],
+   ['Return Charge','A return restores 10% laser charge per rank at 140 px/s, rising to 20% by 215.'],
+   ['Spin','Swipe within 150 ms of contact. Rank II increases the bend. The last swipe direction matters.'],
+   ['Pulse Rifle','Replace the base laser with nine pulses at full charge or three early. Each pulse cuts six rows.'],
+   ['Overload','Each rank adds up to 14 px/s per Jett return. Gains taper. Both sides face the faster puck.'],
+   ['Sonic Boom','Starting at 174 px/s, dent two rows at I or three at II. Add one at 215 and again at 256. Guard blocks dents.'],
+   ['Pierce','Trigger bricks without bouncing. Split copies keep the point and twin trails.']]},
+ {name:'Boiler',style:'Mass',accent:'#ffac4a',
+  plan:'Every pixel of metal is mass. Line up the glowing center for a heavy return. Stop moving to power the furnace. Boiler moves 10% slower than Jett.',
+  routes:[
+   ['Heavy','2000210','Boiler Plate II adds 160 pixels. Dead Weight II turns that mass into deeper dents. Catch center for a double-size impact.'],
+   ['Drill + Steam','0101000','Stand still to recharge, then hold position while the laser widens. Aim at the lane Jett needs for the next catch.']],
+  growth:'Heavy can add Rivets after one win, then Green Magnet and one more armor row. Drill can buy two rows of armor, then Dead Weight II. More metal powers both attacks.',
+  counter:'Send wide returns to pull Boiler off the laser lane. Carve away metal to weaken the next shot. A bigger puck is easier to catch.',
+  parts:[
+   ['Boiler Plate','Add one destructible row behind the flat face per rank. Each row adds 80 pixels at base width.'],
+   ['Steam Power','While stopped, recharge 20 / 40 / 60% faster.'],
+   ['Rivets','A return on the middle 16 columns welds up to 12 missing pixels, starting near the center.'],
+   ['Drill Laser','At full charge the beam widens for half a second. More mass makes it wider. Moving ends the burn. Queued weapons fire first.'],
+   ['Dead Weight','Your puck dents the opposing paddle. More metal and higher ranks deepen the dent. Guard absorbs it.'],
+   ['Wrecking Ball','A center return doubles puck diameter until the next paddle return. Dead Weight makes a wider dent with a big puck.'],
+   ['Green Magnet','Bend toward a nearby Repair, Guard or Grow brick. Green pickups help preserve mass.']]},
+ {name:'Glitter',style:'Deception',accent:'#df9bff',
+  plan:'Show one return, then sell the other. Leave a reflection, reverse your swipe and let a fake puck take the obvious route. Only the real puck has a solid rim.',
+  routes:[
+   ['Double take','1110110','Reverse just before contact. A reflection covers the first lane and a hollow puck follows the original angle. Bank the real one.'],
+   ['Vanishing act','1011001','Leave a catching reflection behind, wrap to the other rail and shoot back through the old position. Scramble the return surface.']],
+  growth:'From Double take, add Mirror Laser, then Scrambler. Leave a reflection where your opponent expects the laser. Reappear across the court and pinch the escape lane. Aim the next bank at the shifted gap.',
+  counter:'Track the solid rim. Hollow copies never collect bricks. Aim at the bright hull to destroy it. A laser erases a reflection instantly.',
+  parts:[
+   ['Afterimage','A sudden reversal leaves one pale copy for 0.25 / 0.4 / 0.55 s. It can return one puck straight. Cooldown 2 s.'],
+   ['Sleight','Reverse within 120 ms of a return to add 6 / 12 / 18 degrees toward the new direction. Glide to keep the natural angle.'],
+   ['Side Door','Hold against a rail for 0.35 / 0.20 s to reappear at the opposite rail. Both exits flash. Cooldown 3 s.'],
+   ['Mirror Laser','A charged shot fires two half-width beams, one now and one from your last reversal 0.3 s later. Without a reversal both fire from center.'],
+   ['Decoy','Launch a hollow puck at the original angle for 0.4 / 0.65 / 0.9 s. On straight shots it peels away. Only one fake at a time.'],
+   ['Wrong Foot','On the first wall bank, come off 10 / 20 degrees flatter than expected. The rim flashes before the turn.'],
+   ['Scrambler','On impact, exchange the damage patterns of two adjacent 8-column strips. Move an existing gap under the next return without removing metal.']]},
+ {name:'Spider',style:'Control',accent:'#c9acff',
+  plan:'Catch one puck, drag it into a new lane and tap Fire to release. Delay a return until another puck arrives, then send them to opposite corners.',
+  routes:[
+   ['Crosscourt','1110110','Catch, pull sideways for power and release off a wall. The first bank sticks briefly while the next puck races ahead.'],
+   ['Tripwire','1101001','Fire before the catch to mark a lane. Aim the held puck across it, then release before the trap expires.']],
+  growth:'From Crosscourt, add Trip Laser and then Tether. Fire before the catch. Hold one puck while another sticks to a wall, then release across the marked lane. A gap covered by Silk can buy one extra beat.',
+  counter:'Attack the catch point to free the puck early. Keep a second puck moving. Spider can hold only one and cannot fire a laser until release.',
+  parts:[
+   ['Sticky','Catch on the center 12 columns for up to 0.6 / 1 / 1.4 s. Drag to aim up to 45°. Tap Fire to release or wait. Outer hits bounce.'],
+   ['Reel','The outer 6 / 10 / 14 columns steer a return 12° inward. While holding, the same winch also recenters the grip away from a gap.'],
+   ['Silk','Every third return stretches a thread across the widest hole up to 10 / 16 columns. It catches once and snaps. A beam cuts it.'],
+   ['Trip Laser','A charged shot marks a lane for 0.8 s. Crossing it triggers a 12-column beam. Staying clear wastes the shot.'],
+   ['Drawstring','Gain 8 / 16 / 24 px/s per 12 pixels dragged during a catch or last 150 ms before a normal return. Cap at three lengths.'],
+   ['Wall Latch','Stick to the first side wall for 0.2 / 0.4 s before rebounding. The next wall behaves normally.'],
+   ['Tether','The first brick hit leaves a silk anchor. On the way back, one gentle bend toward that point pulls the puck into a predictable lane.']]},
+ {name:'Gleek',style:'Corrosion',accent:'#b2f44d',
+  plan:'A tip return coats four columns. Each loses one row every 0.4 s for three ticks. Hit the scar again. Choose between a broad spill and burning through one lane.',
+  routes:[
+   ['Flood','1100111','Coat the return, seed a brick and let the splash spread along the face. Collect the runoff to fuel more shots.'],
+   ['Bore through','1111100','Cut first. Aim a coated puck beside that gap, then fire again before the acid dries to consume the remaining rows.']],
+  growth:'From Flood, add Mist Laser and then Catalyst. Spread acid on a broad patch first. Cash it in with the next laser when the opponent lines up the scar, or wait for the remaining ticks to refill more charge.',
+  counter:'Return with a clean section while the stain expires. Repair rinses acid and Guard stops new deposits. Gleek has thin seams between tanks.',
+  parts:[
+   ['Reservoir','Every two bricks bank 1 / 2 / 3 drops, capped at three. A tip return spends one to coat six extra columns.'],
+   ['Runoff','Each 12 enemy pixels dissolved restores 4 / 8 / 12% laser charge. Direct laser cuts do not count.'],
+   ['Catalyst','A laser touching wet metal consumes the stain and eats 2 / 4 rows from its uncut edges immediately. You give up future spread.'],
+   ['Mist Laser','Full charge replaces the beam with five thin laser traces across 32 columns. Each nicks two rows and coats the survivors.'],
+   ['Acid','Puck impacts coat 6 / 10 / 14 adjacent columns. Eat one surface row every 0.4 s for three ticks. Repeated coats refresh duration.'],
+   ['Pitting','Hit within 5 pixels of a cut edge to dissolve 1 / 2 extra rows along that edge. A dry impact still works.'],
+   ['Spill','The first broken brick leaves a puddle for 2 s. The next puck through it, even a rival’s, coats the next paddle it hits.']]}
+];
+
+// All pilots face up for side-by-side design review. The flat first row
+// stays continuous. Slots occupy independent positions along the underside.
+function conceptHull(id,team,ranks){
+  const s=sheet(320,48),c=s.getContext('2d');
+  c.scale(4,4);c.translate(40,0);
+  const dark='#080e21',rim=teams[team],light=team?'#aff8ff':'#ffc6c4';
+  const base=team?'#085896':'#b71a38',mid=team?'#0e8bc9':'#e93251';
+  const colors=paints[id],steel='#99adc7',brass='#f79842',bone='#ffebbb';
+  const fill=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};
+  const pip=(x,y,k)=>{fill(x-.5,y-1,1,2,k);fill(x-1,y-.5,2,1,k)};
+  for(const d of [-1,1]){
+    c.save();c.scale(d,1);
+    for(let x=0;x<40;x++){
+      const h=id===2?11-Math.floor((x+1)%13/2):
+        id===3?(x<8?12:x%10<5?10-x%10:6):x<8?8:x<15?11:x<18?5:x<31?12:x<34?5:9;
+      fill(x,0,1,h,dark);fill(x,1,1,h-2,id===2?'#b597f9':steel);
+      fill(x,1,1,h-3,base);fill(x,1,1,Math.min(h-3,3),mid);
+      if(id===2)fill(x,1,1,Math.max(0,6-(x+1)%13),x<12?light:rim)
+    }
+    if(id===2){
+      for(const x of [5,18,31]){
+        fill(x,2,.5,3,light);fill(x-1,3,2.5,.5,light)
+      }
+      for(let j=0;j<5;j++)fill(0,1+j*1.5,5-Math.abs(j-2)*1.5,1.5,j%2?light:'#ad8aff')
+    }else if(id===3){
+      for(let j=0;j<3;j++){
+        const x=10+j*10;
+        fill(x,1,1,7,dark);fill(x+1,2,3,1,bone);fill(x+1,4,1,4,'#b99eef')
+      }
+      for(const x of [10,20,30]){
+        fill(x+3,1,6,.5,light);fill(x+3,2,1,4,mid);fill(x+2,6,1,2,bone)
+      }
+      fill(0,1,7,7,'#1c1935');pip(2,5,'#ff7757');pip(5,3,bone);
+      fill(2,7,1,3,'#ede1ff');fill(3,7,1,2,steel)
+    }else{
+      for(const x of [8,18,34]){
+        fill(x,1,1,7,dark);fill(x+1,2,1,4,light)
+      }
+      fill(20,2,10,7,dark);fill(21,3,8,5,'#347352');fill(21,5,8,3,'#84d948');
+      pip(23,5,'#e6ff95');fill(22,7,5,.5,'#d4ff6d');fill(28,3,1,3,'#b5fa7c');fill(27,6,1,1,'#f4ff9a');
+      fill(0,2,5,4,dark);fill(2,3,2,2,'#cefe4d')
+    }
+    // Rank marks live on the hardware. Puck effects only use equipped state.
+    for(let slot=0;slot<3;slot++)if(ranks[slot]){
+      const x=[34,21,9][slot],y=id===2?1:2,k=colors[slot];
+      fill(x-1,y,6,3.5,dark);
+      if(id===2){
+        for(let j=0;j<ranks[slot];j++)for(let h=0;h<3;h++)fill(x+1.5*j+h*.5,y+h,1,1,k)
+      }else if(id===3){
+        for(let j=0;j<ranks[slot];j++){fill(x+j*1.5,y+.5,1,2.5,k);fill(x+j*1.5-.5,y+2.5,1,.5,bone)}
+      }else{
+        fill(x,y+.5,1.5*ranks[slot],2.5,k);fill(x,y+1,1,1,'#fff')
+      }
+    }
+    c.restore()
+  }
+  fill(-40,0,80,1,rim);
+  if(ranks[3]){
+    fill(-4,1,8,3,dark);fill(-3,1.5,6,2,colors[3]);fill(-2,2,4,.75,'#fff')
+  }
+  return s
+}
+function conceptScene(id,team,r,t,hull,damage){
+  const k=paints[id],edge=teams[team],x=56+5*Math.sin(t*2.4),y=39;
+  const u=56+Math.cos(t*2)*11,v=16+Math.sin(t*3)*2;
+  const stamp=(cx,cy,alpha=1)=>{
+    pen.globalAlpha=alpha;pen.drawImage(hull,cx-40,cy,80,12);pen.globalAlpha=1
+  };
+  if(id===2&&r[0])stamp(x-8,y+3,.26);
+  stamp(x,y);
+  if(damage){
+    rect(x-19,y,6,13,'#050c19');rect(x-20,y,1,8,'#ff9030');
+    if(id===3&&r[2])rect(x-19,y,6,.6,k[2])
+  }
+  if(r[3]){
+    const h=18*(t*1.4%1);
+    if(id===2)for(const a of [x-10,x])rect(a,y-h-4,1.5,4,k[3]);
+    if(id===3)for(let i=0;i<6;i++)rect(x,y-i*3-2,.65,1.5,k[3]);
+    if(id===4)for(let i=-2;i<=2;i++)rect(x+i*h*.4,y-h-3,1.25,3,k[3])
+  }
+  if(r[4]){
+    if(id===2){circle(u-15,v+2,4,k[4]);rect(u-17,v+2,4,.6,k[4])}
+    if(id===3)for(let j=-1;j<=1;j+=2)for(let i=0;i<9;i++)rect(u+j*(2+i*.4),v+i+3,.8,1,k[4]);
+    if(id===4)for(let i=0;i<5;i++)rect(u-i*3-5,v+Math.round(Math.sin(i+t*3)*2),1.7,1.7,k[4])
+  }
+  if(r[5]){
+    if(id===2)for(let i=0;i<4;i++)rect(u+6+i,v-Math.abs(i-2),1,1.5,k[5]);
+    if(id===3){rect(u-7,v-3,1,6,k[5]);rect(u-6,v,2,.6,k[5])}
+    if(id===4)for(const j of [-1,1])for(let i=0;i<3;i++)rect(u+i*1.6,v+j*(4+i%2),1,1,k[5])
+  }
+  if(r[6]){
+    if(id===2)for(let i=0;i<6;i++)rect(u-3+i,v-6+i%2,1,1,k[6]);
+    if(id===3)for(let i=0;i<18;i++)rect(u+i*.9,v-i*.52,.9,.6,k[6]);
+    if(id===4)for(let i=0;i<3;i++)circle(u+5+i*2,v+3-i*2,1,k[6],.6)
+  }
+  rect(u-4,v-2.5,8,5,edge);rect(u-2.5,v-4,5,8,edge);rect(u-3.5,v-3.5,7,7,edge);
+  rect(u-3,v-2,6,4,ivory);rect(u-2,v-3,4,6,ivory);
+  const ink=team?'#112548':'#62132d';
+  for(let i=-2;i<=2;i++)rect(u+i-.5,v-i-.5,1.25,1.25,ink);
+  if(id===2)for(let j=-2;j<=2;j++)rect(u+j-.5,v+j-.5,1,1,ink);
+  if(id===3)rect(u-2.5,v-.5,5,1,ink);
+  if(id===4)rect(u-1.5,v-1.5,3,3,'#499828')
+}
+
+const b={owner:1,ptr:0,trail:new Float32Array(20)},controls=$('controls');
+let levels={},paused=mutedMotion.matches,damage=false,seconds=.21,prev=0;
+let catalogue=gear,id=0,team=1,p,hull,ranks,buttons=[];
+const costOf=values=>catalogue.reduce((sum,item,i)=>sum+item.cost*values[i],0);
+function make(tag,label,parent){
+ const el=document.createElement(tag);el.textContent=label;parent.append(el);return el
+}
+function loadPilot(index){
+ id=index;catalogue=id===BOILER?boilerGear:gear;
+ const spec=builds[id];
+ document.documentElement.style.setProperty('--aqua',spec.accent);
+ Array.from($('pilots').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===id));
+ $('pilot').textContent=spec.name.toUpperCase();$('style').textContent=spec.style;
+ $('status').textContent=id>1?'Concept preview':'Playable · '+spec.name+' Run';
+ $('plan').textContent=spec.plan;$('counter').textContent=spec.counter;$('growth').textContent=spec.growth;
+ $('speedbar').hidden=!!id;
+ $('guide').replaceChildren();$('routes').replaceChildren();controls.replaceChildren();
+ $('rules').textContent=id>1?'Proposed solo rules. The motion shows equipment, not a simulated match. Choose any part first. Fire spends queued weapons before a replacement laser. Ranks increase power while puck art stays fixed.':'Build 13 uses these effects in the selected solo run. The workshop uses scripted motion and the game renderer. Change ranks freely without spending coins.';
+ buttons=spec.parts.map(([name,info],i)=>{
+   if(i===0||i===4){
+     const h=make('h2',i?'Puck':'Paddle',controls);
+     make('small',i?'Same art at every rank':'Tap to cycle ranks',h)
+   }
+   const k=catalogue[i],el=make('button','',controls);el.className='row';
+   el.style.setProperty('--tint',paints[id][i]);el.append(sheet(36,36),name);
+   make('span','',el);
+   make('dt',name+' · '+k.cost,$('guide'));make('dd',info,$('guide'));
+   el.onclick=()=>{
+     ranks[i]=(ranks[i]+1)%(k.max+1);
+     refresh(name+' · '+k.cost+' coins per rank. '+info)
+   };
+   return el
+ });
+ for(const [label,code,note] of spec.routes){
+   const el=make('button',label,$('routes'));
+   make('small',costOf(code)+' coins',el);
+   el.onclick=()=>{ranks=Array.from(code,Number);refresh(note)}
+ }
+ damage=false;$('cut').textContent='Damage';$('full').click()
+}
+function setMaterial(){
+ p=paddle(team);p.mods=b.mods=levels;resetMaterial(p,id!==BOILER);b.owner=team;b.big=!!levels.wreck;
+ if(damage){cut(p,104,5);divot(p,144)}
+ $('team').textContent=team?'Blue':'Red';
+ $('team').setAttribute('aria-label',team?'Blue team. Switch to red':'Red team. Switch to blue');
+ $('team').style.setProperty('--team',teams[team])
+}
+function refresh(note){
+ levels=Object.fromEntries(catalogue.map((k,i)=>[k.id,ranks[i]]));
+ setMaterial();
+ if(id>1)hull=conceptHull(id,team,ranks);
+ buttons.forEach((button,i)=>{
+   const n=ranks[i],k=catalogue[i];
+   gearIcon(button.firstChild,id,i,team);
+   button.setAttribute('aria-pressed',n>0);
+   button.lastChild.textContent=n?(k.max===1?'ON':n+'/'+k.max):'OFF'
+ });
+ const cost=costOf(ranks);
+ $('cost').textContent=cost?cost+' coins':'Base kit';
+ $('note').textContent=note;updateSpeed()
+}
+$('team').onclick=()=>{team=1-team;refresh($('note').textContent)};
+$('base').onclick=()=>{ranks=catalogue.map(()=>0);refresh('Base equipment. Tap a part to add it, increase its rank or switch it off.')};
+$('full').onclick=()=>{ranks=catalogue.map(()=>1);refresh('All seven upgrades at rank I. Tap a part for its effect or try an opening build.')};
+$('cut').onclick=()=>{
+ damage=!damage;setMaterial();
+ $('cut').textContent=damage?'Repair':'Damage';updateSpeed()
+};
+function playback(){$('pause').textContent=paused?'Play':'Pause'}
+$('pause').onclick=()=>{paused=!paused;playback()};
+function updateSpeed(){
+ const s=Number($('speed').value);
+ $('value').textContent=s+' px/s';
+ $('boomDepth').textContent=id===BOILER?p.count+' pixels':id?'Art study':!levels.boom?'Build 13':s<BOOM_SPEED?'Boom at 174 px/s':
+   'Boom depth '+(1+levels.boom+Number(s>=215)+Number(s>=256))+' px';
+ render()
+}
+$('speed').oninput=updateSpeed;
+function render(){
+ const t=seconds,s=Number($('speed').value),a=(t%2),phase=Math.sin(t*2.3);
+ pen.setTransform(12,0,0,12,0,0);pen.imageSmoothingEnabled=false;
+ rect(0,0,112,58,'#050c19');
+ for(let x=1;x<112;x+=5)for(let y=1;y<58;y+=5)rect(x,y,.22,.22,'#1d3b52');
+ for(let y=4;y<58;y+=5)for(let x of [1,109])rect(x,y,1.7,.26,'#396579');
+ if(id>1){conceptScene(id,team,ranks,t,hull,damage);return}
+ p.v=levels.speed?Math.cos(t*2.3)*paddleSpeed(levels):0;
+ p.spinFlash=levels.spin&&a>1.78 ? .18 : 0;p.spark=levels.charge&&a>1.78 ? .15 : 0;
+ const period=PULSE_INTERVAL*DT,shot=Math.floor(a/period);
+ p.burst=levels.rifle&&shot<PULSE_COUNT&&a%period<.04;
+ const x=56+(levels.speed?phase*5:0);
+ pen.save();
+ if(!team){pen.translate(0,90);pen.scale(1,-1)}
+ if(levels.drill)previewDrill(x,39,t);
+ paddleBody(p,x,45,id);pen.restore();
+ if(p.burst){rect(x-1,33,2,5,colors.pulse);rect(x-.5,33,1,5,ivory)}
+ b.x=56+phase*12;b.y=18+Math.sin(t*3)*1.5;b.speed=s;
+ b.spin=levels.spin ? .15 : 0;
+ const angle=-.52+(levels.spin?phase*.34:0);b.vx=s*Math.cos(angle);b.vy=s*Math.sin(angle);
+ for(let j=1;j<=10;j++){
+   const k=20-j*2,dist=j*s/120,turn=angle-(levels.spin?j*.03:0);
+   b.trail[k]=b.x-dist*Math.cos(turn);b.trail[k+1]=b.y-dist*Math.sin(turn)
+ }
+ puck(b,id,t)
+}
+function animate(ms){
+ if(!paused){seconds+=Math.min(.05,(ms-prev)/1000);render()}
+ prev=ms;requestAnimationFrame(animate)
+}
+builds.forEach((spec,i)=>make('button',spec.name,$('pilots')).onclick=()=>loadPilot(i));
+loadPilot(0);playback();requestAnimationFrame(animate)
+</script></body></html>
