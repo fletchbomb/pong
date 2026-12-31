@@ -1,16 +1,51 @@
-# Pong With Lasers · Build 19
+# Pong With Lasers · Build 21
 
-[Play on GitHub Pages](https://fletchbomb.github.io/pong/) or open index.html in a browser. Solo runs and exhibitions work offline.
+[Play on GitHub Pages](https://fletchbomb.github.io/pong/?v=21) or open index.html in a browser. Tournament, Practice and Play work offline.
 
-[Open the pilot workshop](https://fletchbomb.github.io/pong/workshop.html) to compare equipment, colors and opening builds without spending run coins.
+[Open the pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=21) to try builds without spending coins.
+
+## Tournament
+
+Start with **Tournament → Start tutorial**. Both players are Pongbot 2000. You control cyan. Win three points, then beat a lightly upgraded Jett in a first-to-two duel to enter the Ignition Cup. Practice and exhibition are available from the start. Each browser keeps its own save. If storage is unavailable, the game warns you and progress lasts for this page only.
+
+- **Five cups.** Win as Jett to unlock Boiler, then win each new pilot’s cup to unlock Glitter, Spider and Gleek in turn. Every cup has four first-to-two rivals and a first-to-three final. The crown identifies the boss. Its bonus weapon rotates every serve and each cup features a different ability.
+- **Workshop.** Start with 14 coins. Tap one of three random parts to buy a rank immediately. Each offer sells once. Tap Build to inspect your machine. Each run starts with one free reroll. Later rerolls cost two coins. Cup prices are one tenth of the practice prices below.
+- **Route.** After the first duel, choose a Charm and which of two rivals to play next. The elite option starts every point with Twin and pays two extra coins for a win. The other rival takes the third slot. After round two, a sponsor or backstage vendor offers a deal. The fourth rival guards the final. After beating them, keep your Charm or replace it.
+- **Money.** A win pays four coins. Complete the optional objective and win for two more. Each point has a gold brick. The striking puck turns gold and passes through subsequent bricks. Let it through your goal for two coins. If it is the last puck, play resumes with a neutral serve and existing damage. A gold puck cannot score for either side.
+- **Trophy Road.** Finish a duel for one trophy, plus one per point won, one for a successful bonus objective and one for a cup win. Losses count. Four Charms start unlocked. Every five trophies adds one more to the shared reward pool up to 65. Tournament victories alone unlock the next pilot.
+- **Continue.** Your wallet, equipment, one passive Charm and unused weapons travel with you. Losing or forfeiting ends the run. Closing the page saves the last shop or reward choice. An interrupted duel restarts from its workshop with the same seed. Use Retire to abandon a saved run. Trophies and cleared cups persist.
+
+### Charms
+
+Open Trophy Road to read every effect. Tap your portrait during a match to inspect the equipped Charm and bonus objective. Late offers exclude economic Charms when there is no future shop. Clockwork Heart appears for Spider and Glitter, who have rechargeable defenses.
+
+| Charm | Effect |
+|---|---|
+| Scrap | Each brick welds 24 missing pixels, then adds spare material behind the face, up to two extra rows and 15 total. |
+| Second Wind | At 15% metal or less, form a one-pixel rail once per point. Repair restores the hull. |
+| Glass Cannon | Double beam width. Firing cuts the two nearest surviving columns of your own paddle, even under Guard. |
+| Siphon | Weld one pixel for every four removed by your lasers. |
+| Coin Magnet | Each brick you break earns one coin. |
+| Afterburner | Gain 60% movement speed for a second after firing. |
+| Lucky Break | Your first brick per point grants another weapon or green pickup. |
+| Cold Snap | Frost halves the first incoming puck’s speed for up to one second. |
+| Blood Price | Taking damage earns a coin, capped at one per second. |
+| Lightning Rod | Your first direct return each point travels 50% faster for one flight. |
+| Loaded Dice | Every third point won while equipped grants a free reroll. |
+| Paddle Punisher | Your first brick per point cuts six center columns from the rival. |
+| Hourglass | Win a point to refund the first laser charge spent next point. |
+| Gambler’s Crown | Win a point without firing to earn three coins. |
+| Clockwork Heart | Double Web Line, Silk and Phantom recharge. Laser recharge slows 25%. |
+| Crown of Thorns | A point win cuts eight columns from the rival at the next serve. |
+| Phoenix Feather | Complete destruction leaves a tiny 20 by 4 paddle once per point. Repair restores the hull. |
 
 ## Title screen
 
 Drag below the center line to aim. Tap above it to shoot the logo from the paddle’s current position. The molten cuts weld back together. On a keyboard use the arrows and Space. Enter opens the exhibition picker.
 
-**New Run** offers Jett, Boiler, Glitter and Spider. Tap a portrait to go to the opening shop. Back returns to the portraits and keeps your purchases while you switch between them. Choosing New Run from the title starts fresh.
+**Tournament → Practice** offers Jett, Boiler, Glitter, Spider and Gleek. Tap a portrait to go to the opening shop. Back returns to the portraits and keeps your purchases while you switch between them. Opening Tournament from the title clears practice purchases.
 
-**Play**, **Multiplayer** and the private invite flow offer all five pilots. Tap the portrait to start the exhibition, search for a player or enter the private room. On a keyboard use the arrows and Enter. Back cancels the selection. Rematches keep the same pilots.
+**Play**, **Multiplayer** and the private invite flow offer all six pilots. Tap the portrait to start the exhibition, search for a player or enter the private room. On a keyboard use the arrows and Enter. Back cancels the selection. Rematches keep the same pilots.
 
 The title starts with Pongbot 2000 and remembers the pilot from the last match started in this browser when local storage is available. Browsing or canceling a queue leaves the portrait unchanged. Tap the bottom-left portrait and choose a pilot to read the Move Codex. It lists every upgrade, its cost and the rules for each rank. Browsing leaves your build alone.
 
@@ -32,21 +67,39 @@ You control cyan at the bottom. Drag below the center line to move. Tap above it
 
 ## Jett’s racing wing
 
-Jett has a painted lightning bolt, a straight contact rail and a swept underside. In both solo runs, Jett’s center is 12 pixels deep and the tips are only five. A Fireball can open a playable gap through a wing in one hit. Catch it near the center if you can. Repair restores the original profile. Grow adds 12 shallow columns at each end and preserves existing cuts.
+Jett has a painted lightning bolt, a straight contact rail and a swept underside. In solo runs, Jett’s center is 12 pixels deep and the tips are only five. A Fireball can open a playable gap through a wing in one hit. Catch it near the center if you can. Repair restores the original profile. Grow adds 12 shallow columns at each end and preserves existing cuts.
 
 Play and Multiplayer keep the same rectangular metal for everyone. Steel backing fills the area below the wing in those modes. The puck rim shows the last hitter, blue for you and red for your opponent. The neutral serve is cream. Jett’s puck has a diagonal stripe. A Mine keeps its own symbol.
 
 ## Pilot workshop
 
-Open [the workshop](https://fletchbomb.github.io/pong/workshop.html). Choose a pilot and tap parts to cycle ranks. Switch between blue and red, compare Base and Full Kit, or try either opening build for up to 240 coins. Full Kit equips one of everything. Expand the guide for each upgrade, then see how the build grows after two wins. Nothing you do here spends run coins.
+Open [the workshop](https://fletchbomb.github.io/pong/workshop.html?v=21). Choose a pilot and tap parts to cycle ranks. Switch between blue and red, compare Base and Full Kit, or try either opening build for up to 240 coins. Full Kit equips one of everything. Expand the guide for each upgrade, then see how the build grows after two wins. Nothing you do here spends run coins.
 
-Jett, Boiler, Glitter and Spider use the game renderer and scripted flights. Boiler shows the remaining mass in pixels. Use Damage to compare a center cut with a burned wing. Use Puck Speed to check the Sonic Boom threshold. Overload has three ranks and Sonic Boom has two. Each keeps the same art at every rank. The rank indicators and damage readout change.
+Jett, Boiler, Glitter, Spider and Gleek use the game renderer and scripted flights. Boiler shows the remaining mass in pixels. Use Damage to compare a center cut with a burned wing. Use Puck Speed to check the Sonic Boom threshold. Overload has three ranks and Sonic Boom has two. Each keeps the same art at every rank. The rank indicators and damage readout change.
 
-Gleek remains a concept. Only New Run uses character upgrades. Play and Multiplayer use equal equipment and standard paddle geometry.
+Tournament and Practice use character upgrades. All prices and paths in the following pilot guides refer to Practice. Play and Multiplayer use equal equipment and standard paddle geometry.
+
+## Gleek Run
+
+Choose **Tournament → Practice → Gleek**. Start with 240 coins. Earn 100 after each of the first two wins against Pongbot 2000 and Pulse Jett. Heavy Boiler is the final opponent. The ribbed armor has a flat contact edge.
+
+Watch for lime on the enemy paddle. Each coated column loses one exposed row every 0.8 seconds, three times. Overlapping splashes never stack or restart a timer. Guard blocks new coatings and damage while active.
+
+| Upgrade | Cost | Effect |
+| --- | ---: | --- |
+| Acid Paddle | 70 | Equip once to coat surviving metal up to four columns beyond either edge of every laser cut. Includes pickups and partial shots. |
+| Catalyst Laser | 100 | Replaces the standard laser. Hit a wet patch to consume it and bite four rows off surviving coated columns immediately. This trades away any remaining ticks. A beam cannot trigger its own fresh coating. |
+| Acid Puck | 60 per rank | Returns splash 8, 14 or 20 columns on impact. Only the width changes. |
+| Acid Bricks | 80 | Collect the usual bonus and leave a green X. The next enemy puck and the trap destroy each other. Your pucks pass through. Keep the newest four. If the last puck explodes, a neutral puck launches without a point or repairs. |
+| Acid Walls | 90 | Bank to coat 22 pixels of rail for 30 seconds. Keep three patches per side. Enemy pucks that hit one lose their special powers and carry acid until they hit the opponent. They cannot burn or blast Gleek. Return them to land the splash even without Acid Puck. |
+
+Try **Flash Burn** for 230 coins. Buy both paddle upgrades and Acid Puck. Aim at green metal and tap Fire while it’s wet. A full charge spends a queued weapon first. After a pickup shot, fire at 40% charge to catch the last 0.6 seconds of corrosion.
+
+Or try **Ambush** for 230 coins. Buy all three puck upgrades. Target bricks near the rails to trap the return lane. Add Catalyst after the first win, then Acid Paddle.
 
 ## Spider Run
 
-Choose **New Run → Spider**. Start with 240 coins and earn 100 for each of the first two wins. Face Pongbot 2000, Pulse Jett and Heavy Boiler in first-to-two duels. The contact edge is flat. The legs taper at the back, so a hit can cut through a thin section sooner.
+Choose **Tournament → Practice → Spider**. Start with 240 coins and earn 100 for each of the first two wins. Face Pongbot 2000, Pulse Jett and Heavy Boiler in first-to-two duels. The contact edge is flat. The legs taper at the back, so a hit can cut through a thin section sooner.
 
 | Paddle upgrade | Coins per rank | Rules |
 |---|---:|---|
@@ -82,7 +135,7 @@ The first four upgrades attach to the paddle. Marionette, Trap Door and Phase af
 
 ## Boiler Run
 
-Tap **New Run**, then **Boiler**. Spend 240 coins, win two points against Pongbot 2000 and get 100 more coins. Beat Pulse Jett for another 100 before the final duel against Impact Jett. Unspent coins, bought upgrades and unused pickups carry to the next duel. Each point starts with fresh metal.
+Tap **Tournament → Practice**, then **Boiler**. Spend 240 coins, win two points against Pongbot 2000 and get 100 more coins. Beat Pulse Jett for another 100 before the final duel against Impact Jett. Unspent coins, bought upgrades and unused pickups carry to the next duel. Each point starts with fresh metal.
 
 Boiler moves at 90% of Jett’s base speed. Every surviving pixel counts as mass. The gold strip marks the middle 16 columns. Landing a return there activates any center upgrades you own.
 
@@ -100,9 +153,9 @@ Boiler moves at 90% of Jett’s base speed. Every surviving pixel counts as mass
 
 ## Jett Run
 
-Choose **New Run**, then **Jett** for three first-to-two duels. Jett faces Pongbot 2000, the Miner (Mine serves), and the Foreman (Twin each serve and faster tracking). The last two opponents share Boiler’s art. Tap Duel without buying anything for the baseline matchup.
+Choose **Tournament → Practice**, then **Jett** for three first-to-two duels. Jett faces Pongbot 2000, the Miner (Mine serves), and the Foreman (Twin each serve and faster tracking). The last two opponents share Boiler’s art. Tap Duel without buying anything for the baseline matchup.
 
-Start with 240 coins. Tap any row to preview it with your existing gear. **Buy** installs one rank at the displayed price. Filled squares show ranks and MAX means fully equipped. Tap the **Duel** strip to play. On a keyboard, use Up or Down to select, Space to buy, Enter to start and Escape to go back. The first two wins each pay 100 and reopen the shop. Unspent coins, gear and unused laser pickups carry forward. Losing a duel ends the run. New Run starts fresh. Progress lasts for the current run in this page.
+Start with 240 coins. Tap any row to preview it with your existing gear. **Buy** installs one rank at the displayed price. Filled squares show ranks and MAX means fully equipped. Tap the **Duel** strip to play. On a keyboard, use Up or Down to select, Space to buy, Enter to start and Escape to go back. The first two wins each pay 100 and reopen the shop. Unspent coins, gear and unused laser pickups carry forward. Losing a duel ends the run. Practice starts fresh. Progress lasts for the current run in this page.
 
 | Upgrade | Coins per rank | Ranks | Effect in play |
 |---|---:|---:|---|
@@ -120,7 +173,7 @@ Puck upgrades apply when Jett returns a puck. Split copies inherit its upgrades.
 
 **Play** plays to five against the CPU. **Multiplayer** plays to five against another person. On two devices, open the same link and press Multiplayer and choose a pilot. Stay on the page. The queue is public and pairs the next two available browsers. After a three-second countdown, both players see themselves in cyan and the opponent in orange.
 
-Spider requires Build 19 on both devices. With an older peer, both devices show Jett for Spider. Both players need Build 15 or later to see Glitter. With an earlier peer, Glitter appears as Jett for both players. Both players need Build 10 or later for the updated Pongbot. When playing a Build 07–09 opponent, a Pongbot selection uses Jett for that match so both games agree on pickup rules. The title remembers the pilot actually used in the match.
+Gleek requires Build 21 on both devices. With an older peer, both devices show Jett for Gleek. Spider requires Build 19 or later on both devices. With an older peer, both devices show Jett for Spider. Both players need Build 15 or later to see Glitter. With an earlier peer, Glitter appears as Jett for both players. Both players need Build 10 or later for the updated Pongbot. When playing a Build 07–09 opponent, a Pongbot selection uses Jett for that match so both games agree on pickup rules. The title remembers the pilot actually used in the match.
 
 The **paper plane** beside Multiplayer opens the private match picker. Choose a pilot to create a room. Choose Share or Copy Link, send the link to one friend and keep the game open. Your friend taps Join Match and chooses a pilot. Anyone with the link can claim the second seat until someone joins or you cancel. A closed link never sends guests to public matchmaking.
 
@@ -144,7 +197,7 @@ The **paper plane** beside Multiplayer opens the private match picker. Choose a 
 | Echo | Cut 14 columns. A second 12-column shot fires automatically after 0.42 seconds from your new position. |
 | Comb | Five thin beams on five-pixel centers. |
 | Clamp | Play and Multiplayer only. Two 12-column beams leave a two-pixel center strip. |
-| Pulse Rifle | Replaces Clamp in all solo runs. One nine-pulse burst, even without the permanent upgrade. |
+| Pulse Rifle | Replaces Clamp in all runs. One nine-pulse burst, even without the permanent upgrade. |
 
 ## Online design
 

@@ -121,27 +121,36 @@ function spiderDepth(width,u){
   const x=Math.abs(u+.5-width/2);
   return x<8?12:Math.max(6,11-Math.floor(x%10))
 }
+// Ribbed armor hangs from the flat striking edge.
+function gleekDepth(width,u){
+  const x=Math.floor(Math.abs(u+.5-width/2));
+  return x<8?12:x>=36?8:11-Math.abs((x-8)%7-3)
+}
 function setWing(p){
-  const mask=new Uint8Array(p.width*H);
+  const mask=new Uint8Array(p.width*p.rows);
   let size=0;
   for(let u=0;u<p.width;u++){
-    const depth=p.spider?spiderDepth(p.width,u):p.glitch?glitchDepth(p.width,u):wingDepth(p.width,u);
+    const depth=p.gleek?gleekDepth(p.width,u):p.spider?spiderDepth(p.width,u):p.glitch?glitchDepth(p.width,u):wingDepth(p.width,u);
     for(let y=0;y<depth;y++)mask[(p.side?y:H-1-y)*p.width+u]=1;
     size+=depth
+  }
+  if(p.scrap){
+    for(let i=0;i<p.scrap.length;i++)if(p.scrap[i]&&!mask[i]){mask[i]=1;size++}
   }
   p.shape=mask;p.capacity=size
 }
 // Extra plating grows away from the contact face. The rail stays at y ± 6.
 const padTop=p=>p.y+(p.side?-6:6-p.rows);
 const ballExtra=b=>b.big?R:0;
-function resetMaterial(p,wing=false,glitch=false,spider=false){
+function resetMaterial(p,wing=false,glitch=false,spider=false,gleek=false){
+  p.baseSolid=0;p.scrap=null;p.gleek=gleek;
   p.spider=spider;
   p.glitch=glitch;
   p.rows=H+(p.mods?.plate||0);
   const N=W*p.rows;
   p.width=W;p.shards=new Uint8Array(W);p.waiting=new Uint8Array(N);
   p.heat=new Float32Array(N);p.shape=null;p.capacity=N;
-  if(wing||glitch||spider)setWing(p);
+  if(wing||glitch||spider||gleek)setWing(p);
   p.cells=p.shape?p.shape.slice():new Uint8Array(N).fill(1);
   p.count=p.capacity;extent(p)
 }
@@ -235,9 +244,17 @@ function grow(p,balls){
     for(let y=0;y<H;y++)out.set(src.subarray(W*y,W*y+W),WIDE*y+pad);
     p[name]=out;
   }
+  if(p.scrap){
+    const extra=new Uint8Array(WIDE*H);
+    for(let y=0;y<H;y++)extra.set(p.scrap.subarray(y*W,y*W+W),y*WIDE+pad);
+    p.scrap=extra
+  }
   p.width=WIDE;p.shards=new Uint8Array(WIDE);
   if(p.shape){
-    setWing(p);
+    if(p.baseSolid){
+      p.shape=p.scrap.slice();p.shape.fill(1,0,WIDE*p.baseSolid);
+      p.capacity=p.shape.reduce((a,b)=>a+b,0)
+    }else setWing(p);
     for(let i=0;i<p.shape.length;i++)if(!p.shape[i])p.waiting[i]=0
   }else p.capacity=WIDE*H;
   weld(p,balls,true);return true;
@@ -254,13 +271,14 @@ function clearToWeld(p,i,balls){
   return true
 }
 // A center return patches the nearest missing column first. No banked repairs.
-function rivet(p,balls){
+function rivet(p,balls,limit=12,front=false){
   const before=p.count;
   if(!before||before===p.capacity)return 0;
-  for(let j=0;j<p.width&&p.count-before<12;j++){
+  for(let j=0;j<p.width&&p.count-before<limit;j++){
     const u=p.width/2+(j%2?j>>1:-1-(j>>1));
-    for(let y=p.rows-1;y>=0&&p.count-before<12;y--){
-      const i=(p.side?y:p.rows-1-y)*p.width+u;
+    for(let y=p.rows-1;y>=0&&p.count-before<limit;y--){
+      const i=(!!p.side!==front?y:p.rows-1-y)*p.width+u;
+      if(p.shape&&!p.shape[i])continue;
       if(p.cells[i]||!clearToWeld(p,i,balls))continue;
       p.cells[i]=1;p.waiting[i]=0;p.heat[i]=-.58;p.count++;p.dirty=true
     }
@@ -369,19 +387,26 @@ const spiderGear=[
   {id:'latch',name:'Wall Latch',cost:60,max:1,info:['Wall spider','aims your bank.']},
   {id:'web',name:'Web Puck',cost:50,max:2,info:['Slow the foe','on impact.']}
 ];
-const BOILER=1,PONGBOT=2,GLITTER=3,SPIDER=4;
-const gearFor=id=>[gear,boilerGear,[],glitterGear,spiderGear][id];
+const BOILER=1,PONGBOT=2,GLITTER=3,SPIDER=4,GLEEK=5;
+const gleekGear=[
+  {id:'coat',name:'Acid Paddle',cost:70,max:1,info:['All lasers coat','the edges of cuts.']},
+  {id:'catalyst',name:'Catalyst Laser',cost:100,max:1,info:['Burn wet edges','for 4 rows now.']},
+  {id:'acid',name:'Acid Puck',cost:60,max:3,info:['Splash width','8 / 14 / 20 px.']},
+  {id:'acidBrick',name:'Acid Bricks',cost:80,max:1,info:['Leave a trap at','each pickup.']},
+  {id:'acidWall',name:'Acid Walls',cost:90,max:1,info:['Turn enemy banks','into acid pucks.']}
+];
+const gearFor=id=>[gear,boilerGear,[],glitterGear,spiderGear,gleekGear][id];
 const glitterStages=['PONGBOT 2000','JETT / PULSE','BOILER / HEAVY'];
 const boilerStages=['PONGBOT 2000','JETT / PULSE','JETT / IMPACT'];
 const jettKits=[null,null,{charge:3,rifle:1,speed:1},{overload:2,boom:1,pierce:1}];
-const pilotNames=['JETT','BOILER','PONGBOT 2000','GLITTER','SPIDER'];
+const pilotNames=['JETT','BOILER','PONGBOT 2000','GLITTER','SPIDER','GLEEK'];
 const stages=[pilotNames[PONGBOT],'THE MINER','THE FOREMAN'];
 const WIN_COINS=100;
 class SoloRun{
   constructor(pilot=0){
     this.pilot=pilot;
     this.gear=gearFor(pilot);
-    this.opponents=pilot===GLITTER||pilot===SPIDER?glitterStages:pilot===BOILER?boilerStages:stages;
+    this.opponents=pilot===GLITTER||pilot===SPIDER||pilot===GLEEK?glitterStages:pilot===BOILER?boilerStages:stages;
     this.stage=1;this.coins=240;this.levels={};this.carry=[];
   }
   buy(item){
@@ -435,10 +460,10 @@ function tickSpider(g){
     }
   }
   if(m.silk){
-    if(p.silkWait>0)p.silkWait--;
+    if(p.silkWait>0)p.silkWait=Math.max(0,p.silkWait-(p.clockRate||1));
     if(!p.silkWait&&p.lastStrips!==p.strips)mendSilk(p)
   }
-  if(m.line&&!p.webLine&&++p.lineTicks>=120*(13-3*m.line))p.webLine=true;
+  if(m.line&&!p.webLine&&(p.lineTicks+=p.clockRate||1)>=120*(13-3*m.line))p.webLine=true;
   for(const b of g.balls)if(b.stopped&&b!==p.grip&&!--b.wait){
     b.stopped=false;launch(b,latchAim(b,foe),-1)
   }
@@ -495,6 +520,114 @@ function latchPuck(b){
   b.x=b.vx>0?223.9999:16.0001;b.vx=b.vy=0
 }
 
+// Only the solo rival can be coated. Addresses stay centered when Grow adds tips.
+const ACID_TICK=96,ACID_LIFE=3*ACID_TICK,ACID_WIDTH=[0,8,14,20],PATCH_HALF=11;
+function resetGleek(g){
+  g.walls=[[],[]];g.traps=[];
+  g.wet=new Uint16Array(WIDE);
+  g.bite=new Uint8Array(WIDE)
+}
+function acidFace(p,i){
+  const u=i-(WIDE-p.width)/2;
+  if(u>=0&&u<p.width)for(let y=p.rows-1;y>=0;y--)if(p.cells[y*p.width+u])return y;
+  return -1
+}
+function coatMetal(g,lo,hi,skip){
+  let fresh=false;
+  for(let i=Math.max(0,lo);i<Math.min(WIDE,hi);i++){
+    if(!g.wet[i]&&!skip?.[i]&&acidFace(g.pads[0],i)>=0){
+      g.wet[i]=ACID_LIFE;fresh=true;
+      if(skip)skip[i]=1
+    }
+  }
+  return fresh
+}
+// removeCells visits the rear first. Compute the cut line from the exposed
+// face, then update collision strips once for the whole set of columns.
+function dissolve(g){
+  const p=g.pads[0],offset=(WIDE-p.width)/2;
+  removeCells(p,(u,v)=>v>=p.rows-g.bite[u+offset]);
+  for(let i=0;i<WIDE;i++)if(g.bite[i]&&acidFace(p,i)<0)g.wet[i]=0;
+  g.bite.fill(0)
+}
+function biteMetal(g,i,depth){
+  const p=g.pads[0],u=i-(WIDE-p.width)/2;
+  let y=p.rows;
+  while(y>0&&depth>0){
+    y--;if(p.cells[y*p.width+u])depth--
+  }
+  g.bite[i]=p.rows-y
+}
+function tickGleek(g){
+  let due=false;
+  for(let i=0;i<WIDE;i++)if(g.wet[i]&&--g.wet[i]%ACID_TICK===0){
+    biteMetal(g,i,1);due=true
+  }
+  if(due)dissolve(g);
+  for(const wall of g.walls)while(wall.length&&wall[0].until<=g.clock+EPS)wall.shift()
+}
+function splashPuck(g,b,nx){
+  const p=g.pads[0],rank=b.mods?.acid||(b.converted?1:0);
+  if(!rank||p.shield)return;
+  // A grazing puck center can lie outside the paddle or over an open cut.
+  const contact=clamp(b.x-p.x-nx*R,-p.width/2,p.width/2);
+  const width=ACID_WIDTH[rank],lo=Math.round(contact+(WIDE-width)/2);
+  if(coatMetal(g,lo,lo+width))g.emit('acid',b.x,b.y,1,8)
+}
+function acidBeam(g,f,fromX){
+  const p=g.pads[0],start=fromX??p.x;
+  const lo=Math.max(0,Math.round(f.x-f.w/2+WIDE/2-Math.max(start,p.x)));
+  const hi=Math.min(WIDE,Math.round(f.x+f.w/2+WIDE/2-Math.min(start,p.x)));
+  // The normal beam has just cut its strip. Trace each wet patch it touched
+  // across that strip and cash out the surviving cells only. Mark both new
+  // and spent columns so a moving beam cannot react with its own splash.
+  let burst=false;
+  if(f.kind==='catalyst'){
+    f.seen??=new Uint8Array(WIDE);
+    for(let i=lo;i<hi;i++){
+      if(!g.wet[i]||f.seen[i])continue;
+      let j=i;
+      while(j>0&&g.wet[j-1]&&!f.seen[j-1])j--;
+      for(;j<WIDE&&g.wet[j]&&!f.seen[j];j++){
+        f.seen[j]=1;g.wet[j]=0;biteMetal(g,j,4)
+      }
+      burst=true
+    }
+    if(burst){dissolve(g);g.emit('acid',f.x,p.y,1,20)}
+  }
+  for(let i=lo;i<hi;i++)if(acidFace(p,i)<0)g.wet[i]=0;
+  if(g.mods.coat){
+    if(coatMetal(g,lo-4,hi+4,f.seen))g.emit('acid',f.x,p.y,1,5);
+  }
+}
+function acidBank(g,b){
+  const wall=g.walls[b.x<120?0:1];
+  if(b.owner===1&&g.mods.acidWall){
+    const y=clamp(b.y,40+PATCH_HALF,392-PATCH_HALF);
+    const same=wall.findIndex(a=>Math.abs(a.y-y)<PATCH_HALF);
+    if(same>=0)wall.splice(same,1);
+    if(wall.length===3)wall.shift();
+    wall.push({y,until:g.clock+30})
+  }else if(b.owner===0&&wall.some(a=>Math.abs(a.y-b.y)<=PATCH_HALF)){
+    b.trait='';b.swirl=false;b.mods=null;b.big=false;b.mass=0;b.spin=0;
+    b.converted=true;b.burned=undefined;
+    b.speed=clamp(b.speed-(b.bonus||0)-(b.surge||0),START,TOP_SPEED);
+    b.bonus=b.surge=0;launch(b,b.angle,b.dir);
+    g.emit('acid',b.x,b.y,1,14)
+  }
+}
+// Traps have their own four slots. They never enter the normal prize pool.
+function acidSweep(g,b,dt){
+  const e=b.event,h=b.probe;
+  for(const c of g.traps){
+    h.t=dt;h.vy=b.vy;h.found=false;
+    sweepBox(h,b.x,b.y,b.vx,b.vy,c.x-8,c.y-8,16,16,R+ballExtra(b));
+    if(h.found&&h.t<e.t){e.t=h.t;e.kind='acidBrick';e.target=c}
+  }
+  return e.t
+}
+
+const emptyCourt=[];
 const weights={repair:8,guard:7,grow:7,split:30,minus:5,mine:9,fireball:10,swerve:4,speed:3,
   boost:6,twin:5,echo:5,comb:8,clamp:6};
 const prizes=Object.keys(weights);
@@ -536,15 +669,18 @@ function reflect(b,nx,ny,carry=0){
   launch(b,angle,Math.sign(vy)||b.dir);
 }
 class Match{
-  constructor(seed=1,emit=()=>{},stage=0,levels={},carry=[],seats=null,soloPilot=0,rivalKit=jettKits[stage]){
+  constructor(seed=1,emit=()=>{},stage=0,levels={},carry=[],seats=null,soloPilot=0,rivalKit=jettKits[stage],spec=null){
+    if(spec)this.spec=spec;
     this.stage=stage;this.limit=stage?2:5;
     this.mods=stage?Object.freeze({...levels}):null;
     // Solo fixes the seats. Exhibition and network matches pass court order.
     this.boiler=!!stage&&soloPilot===BOILER;
     this.glitter=!!stage&&soloPilot===GLITTER;
     this.spider=!!stage&&soloPilot===SPIDER;
-    if(stage){
-      const facesJett=this.boiler||((this.glitter||this.spider)&&stage===2);
+    this.gleek=!!stage&&soloPilot===GLEEK;
+    const heavyFinal=this.glitter||this.spider||this.gleek;
+    if(stage&&!spec){
+      const facesJett=this.boiler||(heavyFinal&&stage===2);
       seats=[stage===1?PONGBOT:facesJett?0:BOILER,soloPilot]
     }
     if(seats)this.pilots=seats.slice();
@@ -554,8 +690,9 @@ class Match{
     this.round=0;this.serveTo=0;this.ai=true;this.clock=0;this.last=-1;
     this.stats={rallies:[],holes:0,demos:0,returns:0,items:0};
     this.pads[1].mods=this.mods;
-    if(this.boiler&&stage>1)this.pads[0].mods=Object.freeze({...rivalKit});
-    if((this.glitter||this.spider)&&stage>1)this.pads[0].mods=Object.freeze(stage===2?{...jettKits[2]}:{plate:2,weight:2,wreck:1});
+    if(spec)this.setupCircuit();
+    else if(this.boiler&&stage>1)this.pads[0].mods=Object.freeze({...rivalKit});
+    if(!spec&&heavyFinal&&stage>1)this.pads[0].mods=Object.freeze(stage===2?{...jettKits[2]}:{plate:2,weight:2,wreck:1});
     this.overload=!!(this.pads[0].mods?.overload||this.mods?.overload);
     if(stage)this.pads[1].queue.push(...carry.filter(isWeapon));
     this.serve();
@@ -571,7 +708,8 @@ class Match{
     this.thread=null;this.blasts=[];this.phase='serve';this.timer=.9;this.live=0;this.nextBox=BOX_PERIOD;this.think=0;
     this.balls.length=0;this.boxes.length=0;
     for(let p of this.pads){
-      resetMaterial(p,this.stage>0&&this.pilots[p.side]===0,this.glitter&&p.side===1,this.spider&&p.side===1);
+      const id=this.stage?this.pilots[p.side]:-1;
+      resetMaterial(p,id===0,id===GLITTER,id===SPIDER,id===GLEEK);
       if(p.spider)resetSpider(p);
       p.webTicks=0;
       p.ghost=false;p.ghostTicks=0;
@@ -579,11 +717,12 @@ class Match{
       p.x=p.aim=120;p.v=p.stroke=p.tick=p.flash=p.warning=p.shield=p.hit=0;
       p.burst=p.cool=p.spark=p.flick=p.flickTime=p.spinFlash=0;p.loaded='';p.charge=1;p.heat.fill(0);p.pending=p.fire=false;p.dirty=true;
     }
+    if(this.gleek)resetGleek(this);
     this.beams.length=this.echoes.length=0;
-    if(!this.boiler&&!this.glitter&&!this.spider&&this.stage===3)this.pads[0].queue.push('twin');
+    if(!this.spec&&this.pilots?.[1]===0&&this.stage===3)this.pads[0].queue.push('twin');
     const sign=this.random()>.5?1:-1,dir=this.serveTo?1:-1;
     const first=this.ball(120,216,START,sign*(10+12*this.random()),dir);
-    if(!this.boiler&&!this.glitter&&!this.spider&&this.stage===2)first.trait='mine';
+    if(!this.spec&&this.pilots?.[1]===0&&this.stage===2)first.trait='mine';
     // Keep the neutral serve clear, with a Split in a return lane.
     const places=[[68,49],[-63,-54],[72,-46],[-52,51]];
     for(let i=0;i<places.length;i++){
@@ -615,6 +754,7 @@ class Match{
     for(let j=0;j<40;j++){
       const x=Math.round(30+180*this.random()),y=Math.round(128+176*this.random());
       if(this.boxes.some(c=>(c.x-x)**2+(c.y-y)**2<34**2)||
+         (this.gleek&&this.traps.some(c=>(c.x-x)**2+(c.y-y)**2<34**2))||
          this.balls.some(b=>{
            const t=clamp(((x-b.x)*b.vx+(y-b.y)*b.vy)/(b.speed*b.speed||1),0,.32);
            return (b.x+b.vx*t-x)**2+(b.y+b.vy*t-y)**2<23**2;
@@ -658,6 +798,7 @@ class Match{
     if(beam.spent)return;
     const q=this.pads[1-beam.side];
     let lost=cut(q,beam.x,beam.w,fromX,beam.pulse);
+    if(lost&&this.gleek&&beam.side===1)acidBeam(this,beam,fromX);
     if(lost)this.emit('slag',clamp(beam.x,12,228),q.y,q.side,Math.min(20,lost/6));
     if(lost&&beam.kind==='scramble'){
       beam.spent=true;
@@ -675,7 +816,9 @@ class Match{
     p.charge=0;p.flash=0;
     // Partial charge keeps pickups queued. The rifle fires a shorter burst.
     const life=full?(kind==='base'?BASE_TICKS:kind==='comb'||kind==='clamp'?4:12):3;
-    if(kind==='base'&&p.mods?.trip){
+    if(kind==='base'&&p.mods?.catalyst){
+      this.pulse(s,x,full?BASE_WIDTH:2,'catalyst',life)
+    }else if(kind==='base'&&p.mods?.trip){
       p.trip={x,w:full?12:2,ticks:360};this.emit('wall',x,p.y,s)
     }else if(kind==='base'&&p.mods?.scramble){
       this.pulse(s,x,full?2:1,'scramble',life)
@@ -703,6 +846,10 @@ class Match{
   collect(c,b,e){
     let i=this.boxes.indexOf(c);if(i<0)return;
     this.boxes.splice(i,1);this.stats.items++;
+    if(this.gleek&&b.owner===1&&this.mods.acidBrick){
+      if(this.traps.length===4)this.traps.shift();
+      this.traps.push({x:c.x,y:c.y})
+    }
     if(b.mods?.magnet&&['repair','guard','grow'].includes(c.type))b.magnetSpent=true;
     if(b.mods?.phase)this.emit('phase',c.x,c.y,b.owner,b.id);
     else if(b.mods?.pierce)this.emit('debris',c.x,c.y,b.owner);
@@ -715,6 +862,7 @@ class Match{
         let angle=b.angle+(b.angle>0?-14:14),dir=b.dir;
         if(Math.abs(e.nx)>.7){angle=Math.sign(e.nx)*32;dir=-dir}
         const copy=this.ball(b.x+e.nx*.01,b.y+e.ny*.01,b.speed,angle,dir,b.owner);
+        if(this.gleek){copy.converted=b.converted;copy.surge=b.surge}
         copy.bonus=b.bonus;copy.mods=b.mods;copy.spin=b.spin;copy.latched=b.latched;
         copy.spinDistance=b.spinDistance;copy.big=b.big;copy.mass=b.mass;copy.magnetSpent=b.magnetSpent;
       }
@@ -726,6 +874,7 @@ class Match{
         const capped=Math.min(b.speed,TOP_SPEED);
         b.speed+=.14*capped*capped/b.speed
       }else b.speed=Math.min(TOP_SPEED,b.speed*1.14);
+      if(this.gleek)b.surge=(b.surge||0)+b.speed-previous;
       // Swerve's instantaneous velocity can differ from its underlying angle.
       if(b.mods?.phase){b.vx*=b.speed/previous;b.vy*=b.speed/previous}
       else launch(b,b.angle,b.dir)
@@ -744,7 +893,16 @@ class Match{
       this.thread=null;b.guided=false
     }
     if(e.kind==='trip'||e.kind==='silk'||e.kind==='webLine'){spiderReturn(this,b,e);return}
+    if(e.kind==='acidBrick'){
+      const i=this.traps.indexOf(e.target);
+      if(i>=0){
+        this.traps.splice(i,1);b.retire=true;
+        this.emit('acid',e.target.x,e.target.y,1,24)
+      }
+      return
+    }
     if(e.kind==='wall'){
+      if(this.gleek&&!b.coin)acidBank(this,b);
       if(b.mods?.latch&&!b.latched&&b.y>this.pads[0].y+FACE){
         latchPuck(b);this.emit('wall',b.x,b.y,b.owner);return
       }
@@ -769,8 +927,9 @@ class Match{
       launch(b,clamp(.73*b.angle+23*offset,-66,66),-1);
       this.stats.returns++;this.emit('return',b.x,b.y,p.side);return
     }
+    if(this.gleek&&!p.side&&b.vy<0&&(b.owner===1||b.converted))splashPuck(this,b,e.nx||0);
     if(b.mods?.web&&b.owner!==p.side&&b.vy*dir<0&&!p.shield)p.webTicks=120*b.mods.web;
-    if(b.trait==='fireball'&&b.vy*dir<0&&b.burned!==p.side){
+    if(b.trait==='fireball'&&!(b.converted&&p.side)&&b.vy*dir<0&&b.burned!==p.side){
       b.burned=p.side;
       if(p.shield>0)this.emit('guard',b.x,p.y,p.side);
       else if(divot(p,b.x))this.emit('slag',b.x,p.y,p.side,16);
@@ -820,12 +979,13 @@ class Match{
       const offset=clamp(localDX(p,b.x-p.x)/(p.width/2),-1,1);
       const chop=swipe*b.vx<0,drive=swipe*b.vx>0;
       const m=p.mods,boost=this.overload;
+      if(b.converted&&!p.side)b.converted=false;
       b.mods=m;b.dented=false;b.latched=false;
       if(m?.string){
         if(this.thread)this.thread.guided=false;
         this.thread=b;b.guided=true;b.pull=0
       }
-      if(this.boiler||this.glitter){
+      if(this.boiler||this.glitter||this.gleek||this.spec){
         const center=Math.abs(b.x-p.x)<8;
         b.big=!!(center&&m?.wreck);
         if(b.big){
@@ -833,7 +993,7 @@ class Match{
           b.x=clamp(b.x,20.0001,219.9999);
           b.y=p.y+dir*(FACE+R+.001)
         }
-        if(center&&m?.rivets&&rivet(p,this.balls))this.emit('weld',p.x,p.y,p.side);
+        if(center&&!p.form&&m?.rivets&&rivet(p,this.balls))this.emit('weld',p.x,p.y,p.side);
         b.mass=p.count;b.magnetSpent=false
       }
       const recent=p.flick*p.flickTime/FLICK_TICKS;
@@ -890,6 +1050,7 @@ class Match{
     if(demolition)this.stats.demos++;else if(hole)this.stats.holes++;
     this.emit('goal',120,this.last?392:40,this.last,demolition);
     this.balls.length=0;this.boxes.length=0;
+    if(this.gleek)resetGleek(this);
     if(this.spider)resetSpider(this.pads[1])
   }
   destroyed(){
@@ -901,7 +1062,11 @@ class Match{
     let remaining=dt;
     for(let step=0;remaining>1e-10&&step<24;step++){
       let t=Infinity;
-      for(let b of this.balls)t=Math.min(t,nextEvent(b,this.pads,this.boxes,remaining));
+      for(let b of this.balls){
+        nextEvent(b,this.pads,b.coin?emptyCourt:this.boxes,remaining);
+        if(this.gleek&&!b.coin&&b.owner===0&&this.traps.length)acidSweep(this,b,remaining);
+        t=Math.min(t,b.event.t)
+      }
       if(t>remaining){this.advance(remaining);this.destroyed();return}
       this.advance(t);remaining-=t;
       const n=this.balls.length;
@@ -925,13 +1090,23 @@ class Match{
           this.balls.splice(i,1);continue
         }
         if(e.kind!=='exit'||e.t>t+EPS)continue;
+        if(b.coin){
+          if(e.side)this.collectCoin(b);
+          this.balls.splice(i,1);continue
+        }
         lost|=1<<e.side;hole=hole||b.through;
-        if(b.trait==='mine'){
+        if(b.trait==='mine'&&!(b.converted&&e.side)){
           this.blasts.push({x:b.x,side:e.side,age:0});this.emit('blast',b.x,this.pads[e.side].y,e.side);
         }
         this.balls.splice(i,1);
       }
       if(this.destroyed())return;
+      if((this.gleek||this.spec)&&!this.balls.length&&!lost){
+        // A trap or coin can remove the final puck. Relaunch without awarding a point
+        // or restoring either damaged paddle.
+        this.ball(120,216,START,this.random()<.5?-15:15,-1);
+        this.emit('serve',120,216,-1);return
+      }
       if(!this.balls.length){this.point(lost===3?-1:lost-1,false,hole);return}
       if(n>1&&this.balls.length===1)this.balls[0].highlight=.33;
     }
@@ -949,8 +1124,10 @@ class Match{
     const live=this.phase==='live';
     if(live){
       this.live+=DT;
+      if(this.spec)this.circuitTick();
+      if(this.gleek)tickGleek(this);
       if(this.spider)tickSpider(this);
-      if(this.ai&&this.think--<=0){pilot(this,this.pads[0]);this.think=this.stage===3?18:22}
+      if(this.ai&&this.think--<=0){pilot(this,this.pads[0]);this.think=this.aiDelay??(this.stage===3?18:22)}
       for(let p of this.pads){
         if(p.warning>0&&(p.warning-=DT)<=EPS){p.warning=0;p.fire=true}
         p.shield=Math.max(0,p.shield-DT);
@@ -975,20 +1152,21 @@ class Match{
         if(beam.kind!=='drill')continue;
         const p=this.pads[beam.side];
         if(Math.abs(steer(p,p.aim)-p.x)>EPS){this.beams.splice(i,1);continue}
-        beam.w=drillWidth(p.count,DRILL_TICKS-beam.life+1)
+        beam.w=drillWidth(p.count,DRILL_TICKS-beam.life+1)*(p.wideBeam||1)
       }
       for(let beam of this.beams)this.burn(beam);
       if(this.destroyed())return;
     }
     for(let p of this.pads){
       p.fire=false;
-      const cpuSpeed=this.stage===3?325:300;
+      const cpuSpeed=this.cpuSpeed??(this.stage===3?325:300);
       let speed=this.online?410:p.side?(this.boiler?BOILER_SPEED:paddleSpeed(p.mods)):
         cpuSpeed*(1+.2*(p.mods?.speed||0));
+      if(p.afterburn>0){speed*=1.6;p.afterburn--}
       if(p.webTicks>0){speed*=.5;p.webTicks--}
       p.v=clamp((steer(p,p.aim)-p.x)/DT,-speed,speed);
       p.stroke+=.22*(p.v-p.stroke);
-      if(live&&p.mods?.phantom&&!p.ghost&&++p.ghostTicks>=120*(14-2*p.mods.phantom))p.ghost=true;
+      if(live&&p.mods?.phantom&&!p.ghost&&(p.ghostTicks+=p.clockRate||1)>=120*(14-2*p.mods.phantom))p.ghost=true;
       if(p.mods?.spin||p.mods?.speed){
         if(p.flickTime>0)p.flickTime--;
         if(Math.abs(p.v)>=20&&(p.v*p.flick<=0||Math.abs(p.v)>=Math.abs(p.flick)*p.flickTime/FLICK_TICKS)){
@@ -1000,7 +1178,7 @@ class Match{
       p.spark=Math.max(0,p.spark-DT);
       if(live){
         const rate=p.v===0&&p.mods?.steam?1+.2*p.mods.steam:1;
-        p.charge=Math.min(1,p.charge+rate*DT/CHARGE)
+        p.charge=Math.min(1,p.charge+rate*DT/CHARGE*(p.recharge||1))
       }
       const active=p.charge>=1-EPS?p.held:'';
       if(active&&!p.loaded)p.flash=.36;
@@ -1063,7 +1241,7 @@ class Match{
     }
     // Split only live-beam ticks to bound motion before a new cut to <1 cell.
     if(this.beams.length){
-      const micro=Math.ceil(Math.max(paddleSpeed(this.mods),Math.abs(this.pads[0].v))*DT);
+      const micro=Math.ceil(Math.max(paddleSpeed(this.mods),Math.abs(this.pads[1].v),Math.abs(this.pads[0].v))*DT);
       for(let i=0;i<micro&&this.phase==='live';i++)this.physics(DT/micro);
       for(let beam of this.beams)beam.life--;
     }else this.physics(DT);
@@ -1071,7 +1249,7 @@ class Match{
 }
 
 const teams=['#ff405b','#14e6ff'],gold='#ffb330',ivory='#fff5d8',mint='#74ffac';
-const colors={trip:'#ff6995',scramble:'#ff48bb',grow:mint,repair:mint,guard:mint,minus:'#ff8171',pulse:'#ff72d7',comb:'#ff85c2',clamp:'#c5acff',fireball:'#ff9535',
+const colors={coin:gold,catalyst:'#c1ff47',trip:'#ff6995',scramble:'#ff48bb',grow:mint,repair:mint,guard:mint,minus:'#ff8171',pulse:'#ff72d7',comb:'#ff85c2',clamp:'#c5acff',fireball:'#ff9535',
   twin:'#f598ff',echo:'#7cdcff',boost:gold,split:'#b696ff',mine:'#ff5034',swerve:'#f3ec52',speed:'#65bfff'};
 const mutedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -1082,14 +1260,14 @@ const symbols=[
  [[127,65,85,65,127,0,127],[42,84,42,0,127,65,62],[28,20,127,65,127,20,28],[8,28,8,62,8,127,8],[28,20,62,54,119,127,127],[28,62,127,127,127,62,28],[99,99,65,65,65,34,28]],
  [[28,34,85,65,93,85,0],[65,99,85,73,85,99,65],[12,18,32,28,2,36,24],[42,8,42,8,8,28,28],[127,42,42,8,28,28,8],[65,69,99,127,99,69,65],[8,28,42,8,107,8,107]],
  [[8,42,28,127,28,42,8],[64,97,90,124,42,99,65],[65,65,65,127,73,65,65],[8,8,42,107,42,8,8],[65,81,121,93,121,81,65],[73,42,93,127,93,42,73]],
- [[62,34,34,62,54,62,28],[8,8,28,62,119,62,28],[42,28,42,65,28,8,0],[8,42,42,107,107,65,65],[8,28,54,103,119,62,28],[0,99,119,127,62,28,0],[34,8,73,28,62,127,0]]
+ [[8,28,28,0,127,85,34],[8,42,8,119,8,42,8],[8,8,28,62,87,127,62],[127,65,93,73,93,65,127],[65,69,73,81,73,69,65]]
 ];
 const paints=[
  ['#68edff','#ffd451','#68ffbf','#ff66b8','#7eeaff','#ffb331','#cdeeff'],
  ['#d6e8ff','#ffbd54','#64ff9f','#ff6f49','#ffda91','#65e9e1','#7aff92'],
  ['#cfa3ff','#ff6ebc','#6cedff','#dda5ff','#ff9ddd','#fff28f','#b690ff'],
  ['#ffab44','#9ae2ff','#d1bbff','#ff6888','#ff994d','#f1e0ff'],
- ['#b6ff56','#5af8ad','#ff9843','#e2ff5f','#91fe5c','#ffdb4e','#abfcd4']
+ ['#b6ff56','#ffb953','#dcff58','#70ffab','#b5efff']
 ];
 function gearIcon(surface,id,slot,team){
   const c=surface.getContext('2d');
@@ -1103,7 +1281,7 @@ function gearIcon(surface,id,slot,team){
 }
 
 // Pongbot occupies the third game slot. The art catalogue skips stock pilots.
-const artIndex=id=>id===SPIDER?3:id===GLITTER?2:id;
+const artIndex=id=>id===GLEEK?4:id===SPIDER?3:id===GLITTER?2:id;
 
 // Flat striking rail and a stepped trailing edge. In equal-geometry modes the
 // exposed steel under the wing fills the rest of the standard collision box.
@@ -1554,6 +1732,110 @@ function spiderCourt(g,t){
   }
 }
 
+// The same ivory ribs, glass sacs and slit pupil as the portrait. The solid
+// backing only appears when the rules require standard rectangular equipment.
+const venom='#caff27',bone='#ffe6bc',chitin='#110e1c';
+function paintGleek(c,p,shaped){
+  const m=p.mods,w=p.width,h=w/2,rim=teams[p.side],mid=p.side?'#1276b2':'#ba2448';
+  const fill=(x,y,a,b,k)=>{c.fillStyle=k;c.fillRect(x,y,a,b)};
+  c.save();if(!p.side){c.translate(0,H*4);c.scale(1,-1)}
+  c.scale(4,4);
+  fill(0,0,w,H,chitin);
+  for(let i=0;i<w;i++){
+    const depth=gleekDepth(w,i),n=Math.floor(Math.abs(i+.5-h));
+    if(!shaped)fill(i,depth,1,H-depth,n%3?'#27354a':'#425269');
+    fill(i,2,1,depth-4,n%7<3?mid:'#274352');
+    fill(i,depth-3,1,2,n%7===5?chitin:n%7<3?bone:'#85959c')
+  }
+  fill(0,0,w,1,rim);fill(0,1,w,1,mid);
+  fill(h-8,2,16,10,chitin);
+  for(const s of [-1,1]){
+    c.save();c.translate(h,0);c.scale(s,1);
+    for(let i=0;i<4;i++){
+      const x=9+i*7;
+      fill(x,2,3,2,chitin);fill(x+1,4,2,2,chitin);fill(x+2,6,2,3,chitin);
+      fill(x,2,2,1,bone);fill(x+1,3,1,2,bone);fill(x+2,5,1,2,bone);
+      fill(x+4,3,2,2,rim)
+    }
+    fill(1,3,6,1,bone);fill(4,4,2,1,bone);
+    fill(0,5,4,2,venom);fill(1,7,2,1,'#88c619');fill(0,5,1,3,chitin);
+    fill(2,5,1,1,ivory);fill(4,8,2,2,bone);fill(4,10,1,1,bone);
+    if(m?.coat){
+      fill(8,2,28,1,venom);
+      for(const x of [12,26]){
+        fill(x,3,7,5,chitin);fill(x+1,3,5,4,'#72a41a');
+        fill(x+2,3,4,3,venom);fill(x+3,3,2,1,ivory)
+      }
+    }
+    if(m?.catalyst){
+      fill(3,1,5,2,'#ff8628');fill(4,1,3,1,ivory);
+      fill(6,3,2,6,'#e55320');fill(6,3,1,4,gold)
+    }
+    c.restore()
+  }
+  if(shaped)for(let i=0;i<w;i++){
+    const d=gleekDepth(w,i);c.clearRect(i,d,1,H-d)
+  }
+  c.restore()
+}
+function gleekPuck(b,x,y,t){
+  if(b.converted||b.mods?.acid){
+    for(let i=0;i<3;i++){
+      const d=(t*10+i*2)%6;
+      rect(x+(i-1)*2-1,y-Math.sign(b.vy)*(4+d)-1,1.7,1.7,i===1?ivory:venom)
+    }
+  }
+  for(const s of [-1,1]){
+    if(b.mods?.acidWall)rect(x+s*5.5-.5,y-2,1,4,venom);
+    if(b.mods?.acidBrick){
+      rect(x+s*3.5-1,y-4.5,2,1.4,bone);rect(x+s*3.5-1,y+3.1,2,1.4,bone)
+    }
+  }
+}
+function acidTrap(x,y,t){
+  rect(x-8,y-8,16,16,'#4a720c');rect(x-7,y-7,14,14,'#112821');
+  rect(x-6,y-6,12,1,venom);rect(x-6,y+5,12,1,'#93b424');
+  for(const d of [-1,1]){
+    rect(x+d*6-1,y-4,2,8,'#77a824');
+    for(let i=-3;i<=3;i++)rect(x+i*d-1,y+i-1,2,2,venom)
+  }
+  rect(x-1,y-1,2,2,ivory);
+  rect(x-5+Math.floor(t*8)%10,y+6,2,1,venom)
+}
+function acidPatch(x,y,sign,t,life){
+  pen.save();pen.translate(x,y);pen.scale(sign,1);
+  if(life<3)pen.globalAlpha=.48+.3*Math.sin(9*t);
+  for(let i=-PATCH_HALF;i<PATCH_HALF;i++){
+    const d=1+(i+12)%3;
+    rect(-2,i,2+d,1,'#577e17');rect(-1,i,d,1,venom);
+    if((i+23+Math.floor(t*8))%7===0)rect(-1,i,2,1,ivory)
+  }
+  pen.restore()
+}
+function catalystRay(x,y,h,w,t){
+  rect(x-w/2,y,w,h,venom);rect(x-w/4,y,w/2,h,ivory);
+  for(let i=Math.floor(t*120)%8;i<h;i+=8)rect(x-w/2,y+i,w,1,gold)
+}
+function gleekCourt(g,t){
+  for(const c of g.traps)acidTrap(c.x,c.y,t);
+  for(let j=0;j<2;j++)for(const a of g.walls[j])acidPatch(j?228:12,a.y,j?-1:1,t,a.until-g.clock);
+  const p=g.pads[0];
+  for(let i=0;i<WIDE;i++)if(g.wet[i]){
+    const v=acidFace(p,i);if(v<0)continue;
+    const x=Math.round(p.x*3)/3+i-WIDE/2,y=padTop(p)+v;
+    rect(x,y,1,1,(i+Math.floor(t*10))%6?venom:ivory);
+    if(v&&p.cells[(v-1)*p.width+i-(WIDE-p.width)/2])rect(x,y-1,1,1,'#94c728');
+    if(i%5===1)rect(x,y+1,1,1+((i+Math.floor(t*6))%3),venom)
+  }
+}
+function gleekVictory(t){
+  for(let i=0;i<24;i++){
+    const x=15+(i*47)%211,h=40+(i*13)%40+20*t;
+    rect(x,0,2,h,'#639323');rect(x-1,h-2,4,5,venom);
+    rect(x,h-1,1,2,ivory)
+  }
+}
+
 const $=id=>document.getElementById(id);
 const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 const sheet=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -1568,7 +1850,7 @@ function glow(x,y,r,c,a=1){
 function circle(x,y,r,c,width=.65){
   pen.lineWidth=width;pen.strokeStyle=c;pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);pen.stroke()
 }
-const glyphs={
+const glyphs={"’":[4,4,8,0,0,0,0],
  J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],Q:[14,17,17,17,21,18,13],
  X:[17,17,10,4,10,17,17],Z:[31,1,2,4,8,16,31],
  6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],
@@ -1659,7 +1941,7 @@ function weaponTint(p){
 }
 function icon(type,x,y,col=colors[type]){
   const rows={
-    pulse:[127,0,0,127,0,0,127],grow:[0,34,99,127,99,34,0],minus:[28,34,65,127,65,34,28],
+    snow:[8,42,28,127,28,42,8],coin:[28,34,73,73,73,34,28],pulse:[127,0,0,127,0,0,127],grow:[0,34,99,127,99,34,0],minus:[28,34,65,127,65,34,28],
     comb:[85,85,85,85,85,85,85],clamp:[99,99,107,107,107,99,99],
     fireball:[8,12,28,54,119,119,62],
     repair:[28,28,127,127,127,28,28],guard:[28,127,119,119,62,28,8],
@@ -1720,9 +2002,17 @@ function paddleBody(p,x,y,pilot,showcase=false){
   // phone scales cannot sample a stale row outside the current footprint.
   c.clearRect(0,0,c.canvas.width,c.canvas.height);
   if(pilot===0)paintWing(c,p,showcase||!!mask);else if(pilot===BOILER)paintBoiler(c,p);
+  else if(pilot===GLEEK)paintGleek(c,p,showcase||!!mask);
   else if(pilot===SPIDER)paintSpider(c,p);
   else if(pilot===GLITTER)paintGlitter(c,p,showcase||!!mask);
   else c.drawImage(skins[s],0,0,W*4,H*4);
+  if(p.scrap)for(let i=0;i<N;i++)if(p.scrap[i]){
+    c.fillStyle=i%4?'#5ba584':'#cbffc9';c.fillRect(i%W*4,Math.floor(i/W)*4,4,4)
+  }
+  if(p.form){
+    c.fillStyle=p.form==='feather'?'#ffa542':ivory;c.fillRect(0,0,W*4,H*4);
+    c.fillStyle='#fff9b4';c.fillRect(0,0,W*4,3)
+  }
   if(p.shield||p.hit){
     c.globalCompositeOperation='source-atop';
     c.fillStyle=p.shield?'#ffd75880':'#ffffff66';c.fillRect(0,0,W*4,H*4);
@@ -1814,6 +2104,7 @@ function drawBeams(g){
   for(let f of g.beams){
     const x=f.x-f.w/2,y=f.side?52:64,h=316;
     let color=f.kind==='drill'?'#ff6528':colors[f.kind]||teams[f.side];
+    if(f.kind==='catalyst'){catalystRay(f.x,y,h,f.w,g.clock);continue}
     if(f.kind==='scramble'){
       scrambleRay(f.x,y,h,f.w,f.life);continue
     }
@@ -1853,6 +2144,7 @@ function puck(b,pilot,time,crossing){
   pen.globalAlpha=1;glow(b.x,b.y,12,c,.23);
   let x=Math.round(b.x*3)/3,y=Math.round(b.y*3)/3;
   puckModules(b,x,y,time);
+  if((pilot===GLEEK&&b.owner>=0)||b.converted)gleekPuck(b,x,y,time);
   if(pilot===SPIDER&&b.owner>=0)spiderPuck(b,x,y);
   if(pilot===GLITTER&&b.owner>=0)glitterPuck(b,x,y);
   if(b.big){pen.save();pen.translate(x,y);pen.scale(2,2);pen.translate(-x,-y)}
@@ -1893,6 +2185,10 @@ function puck(b,pilot,time,crossing){
     if(pilot===GLITTER&&b.owner>=0){
       rect(x-2.5,y-2.5,5,5,'#201038');
       rect(x-2.5,y-1,5,2,snow[0]);rect(x+.5,y-2,1,4,snow[2]);rect(x,y,2,1,ivory)
+    }
+    if((pilot===GLEEK&&b.owner>=0)||b.converted){
+      rect(x-2.5,y-2,5,4,chitin);rect(x-2,y-1,4,2,b.converted||b.mods?.acid?venom:bone);
+      rect(x-.5,y-1.5,1,3,chitin)
     }
     if(hot)rect(x-2,y-2,4,4,'#fff983');
     if(b.swirl)rect(x-.7,y-1,2,2,'#613e00')
@@ -1944,6 +2240,7 @@ function draw(g,state,ready,now){
   glitchTime=mutedMotion.matches?0:now;
   ctx.setTransform(canvas.width/240,0,0,canvas.height/432,0,0);ctx.imageSmoothingEnabled=false;
   pen=ctx;
+  if(state==='league'){drawLeague();return}
   if(state==='shop'){drawShop(now);return}
   ctx.drawImage(bg,0,0,240,432);
   if(['title','queue','pilot'].includes(state)){lobby(g,state,now);return}
@@ -1966,6 +2263,7 @@ function draw(g,state,ready,now){
     pen.globalAlpha=1;
   }else{
 
+    if(g.spec)circuitOverlay(g);
     for(let f of fx)if(f.kind==='retract')box(f,g.clock,1-f.left/f.d);
     for(let c of g.boxes)box(c,g.clock);
     const ghost=g.pads[1];
@@ -1988,10 +2286,12 @@ function draw(g,state,ready,now){
       }
       pen.restore()
     }
+    if(g.gleek)gleekCourt(g,glitchTime);
     if(g.spider)spiderCourt(g,glitchTime);
     drawBeams(g);drawFx();
     for(let b of g.balls){
       const crossing=b.mods?.phase&&fx.find(f=>f.kind==='phase'&&f.id===b.id);
+      if(b.coin){coinPuck(b);continue}
       puck(b,b.owner<0?null:pilotFor(g,b.owner),g.clock,crossing)
     }
     if(g.phase==='serve'||ready>0){
@@ -2010,9 +2310,7 @@ function draw(g,state,ready,now){
   }
 }
 
-// Shared codex and workshop, 30 December 2026. Jett, Boiler, Glitter and Spider are live. Other
-// pilots use Jett’s slot budgets as proposals and never enter the match roster.
-// A route lists ranks in shop order, first four paddle, last three puck.
+// The codex and workshop share the five live kits. Routes list ranks in shop order.
 const builds=[
  {name:'Jett',style:'Speed',accent:'#56edfc',
   plan:'Sweep across the return to build speed. Catch a Fireball on the deep center if you can. One direct hit can open a hole in a thin wing.',
@@ -2074,59 +2372,20 @@ const builds=[
    ['Wall Latch','On the first bank of your return, a wall spider catches the puck, aims at the opponent and launches it.'],
    ['Web Puck','Halve the opponent’s movement speed for 1 / 2 seconds on impact. Guard blocks the web.']]},
  {name:'Gleek',style:'Corrosion',accent:'#b2f44d',
-  plan:'A tip return coats four columns. Each loses one row every 0.4 s for three ticks. Hit the scar again. Choose between a broad spill and burning through one lane.',
+  plan:'Coat the opponent, then aim Catalyst at the glowing edge before it dries. Or bank off the rails and turn pickups into traps.',
   routes:[
-   ['Flood','1100111','Coat the return, seed a brick and let the splash spread along the face. Collect the runoff to fuel more shots.'],
-   ['Bore through','1111100','Cut first. Aim a coated puck beside that gap, then fire again before the acid dries to consume the remaining rows.']],
-  growth:'From Flood, add Mist Laser and then Catalyst. Spread acid on a broad patch first. Cash it in with the next laser when the opponent lines up the scar, or wait for the remaining ticks to refill more charge.',
-  counter:'Return with a clean section while the stain expires. Repair rinses acid and Guard stops new deposits. Gleek has thin seams between tanks.',
+   ['Flash Burn','11100','Coat with returns or any laser. Fire Catalyst into a wet patch to trade its remaining ticks for a four-row bite.'],
+   ['Ambush','00111','Aim at bricks near the rails. Take the bonus and leave a trap. A rival bank through your acid loses its powers.']],
+  growth:'Flash Burn costs 230. Buy a wider Acid Puck after each win, or add both trap types. Ambush costs 230. Add Catalyst after one win and Acid Paddle after the next.',
+  counter:'Guard stops new splashes. Move a wet section off the firing line and keep special pucks away from green rails.',
   parts:[
-   ['Reservoir','Every two bricks bank 1 / 2 / 3 drops, capped at three. A tip return spends one to coat six extra columns.'],
-   ['Runoff','Each 12 enemy pixels dissolved restores 4 / 8 / 12% laser charge. Direct laser cuts do not count.'],
-   ['Catalyst','A laser touching wet metal consumes the stain and eats 2 / 4 rows from its uncut edges immediately. You give up future spread.'],
-   ['Mist Laser','Full charge replaces the beam with five thin laser traces across 32 columns. Each nicks two rows and coats the survivors.'],
-   ['Acid','Puck impacts coat 6 / 10 / 14 adjacent columns. Eat one surface row every 0.4 s for three ticks. Repeated coats refresh duration.'],
-   ['Pitting','Hit within 5 pixels of a cut edge to dissolve 1 / 2 extra rows along that edge. A dry impact still works.'],
-   ['Spill','The first broken brick leaves a puddle for 2 s. The next puck through it, even a rival’s, coats the next paddle it hits.']]}
+   ['Acid Paddle','All lasers, including pickups, coat the edges of their cuts. Acid removes one row every 0.8 seconds, three times. Overlaps never stack or refresh.'],
+   ['Catalyst Laser','Your standard laser consumes wet patches it hits. Lose the remaining ticks and cut four rows from surviving wet edges now. Full charge fires queued weapons first.'],
+   ['Acid Puck','Splash 8 / 14 / 20 columns on contact. Each loses one row every 0.8 seconds, three times. Higher ranks only widen the splash.'],
+   ['Acid Bricks','Take the bonus and leave a trap. The next enemy puck and the trap both explode. Your pucks pass through. Keep four traps at once.'],
+   ['Acid Walls','Banks coat a rail for 30 seconds. Enemy pucks lose their powers there and carry acid harmless to you until they hit the rival. Keep three patches per rail.']]}
 ];
 
-// All pilots face up for side-by-side design review. The flat first row
-// stays continuous. Slots occupy independent positions along the underside.
-function conceptHull(id,team,ranks){
-  const s=sheet(320,48),c=s.getContext('2d');
-  c.scale(4,4);c.translate(40,0);
-  const dark='#080e21',rim=teams[team],light=team?'#aff8ff':'#ffc6c4';
-  const base=team?'#085896':'#b71a38',mid=team?'#0e8bc9':'#e93251';
-  const colors=paints[id],steel='#99adc7';
-  const fill=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};
-  const pip=(x,y,k)=>{fill(x-.5,y-1,1,2,k);fill(x-1,y-.5,2,1,k)};
-  for(const d of [-1,1]){
-    c.save();c.scale(d,1);
-    for(let x=0;x<40;x++){
-      const h=x<8?8:x<15?11:x<18?5:x<31?12:x<34?5:9;
-      fill(x,0,1,h,dark);fill(x,1,1,h-2,steel);
-      fill(x,1,1,h-3,base);fill(x,1,1,Math.min(h-3,3),mid);
-    }
-    for(const x of [8,18,34]){
-      fill(x,1,1,7,dark);fill(x+1,2,1,4,light)
-    }
-    fill(20,2,10,7,dark);fill(21,3,8,5,'#347352');fill(21,5,8,3,'#84d948');
-    pip(23,5,'#e6ff95');fill(22,7,5,.5,'#d4ff6d');fill(28,3,1,3,'#b5fa7c');fill(27,6,1,1,'#f4ff9a');
-    fill(0,2,5,4,dark);fill(2,3,2,2,'#cefe4d')
-    // Rank marks live on the hardware. Puck effects only use equipped state.
-    for(let slot=0;slot<3;slot++)if(ranks[slot]){
-      const x=[34,21,9][slot],y=2,k=colors[slot];
-      fill(x-1,y,6,3.5,dark);
-      fill(x,y+.5,1.5*ranks[slot],2.5,k);fill(x,y+1,1,1,'#fff')
-    }
-    c.restore()
-  }
-  fill(-40,0,80,1,rim);
-  if(ranks[3]){
-    fill(-4,1,8,3,dark);fill(-3,1.5,6,2,colors[3]);fill(-2,2,4,.75,'#fff')
-  }
-  return s
-}
 // Scripted rally using the same six equipment sprites as the match.
 function spiderPreview(p,b,t,damage){
   const {sticky,line,silk,trip,latch,web}=p.mods;
@@ -2190,57 +2449,55 @@ function spiderPreview(p,b,t,damage){
   for(let i=0;i<20;i+=2){b.trail[i]=u;b.trail[i+1]=v}
   puck(b,own?SPIDER:PONGBOT,t)
 }
-function conceptScene(id,team,r,t,hull,damage){
-  const k=paints[id],edge=teams[team],x=56+5*Math.sin(t*2.4),y=39;
-  const u=56+Math.cos(t*2)*11,v=16+Math.sin(t*3)*2;
-  const stamp=(cx,cy,alpha=1)=>{
-    pen.globalAlpha=alpha;pen.drawImage(hull,cx-40,cy,80,12);pen.globalAlpha=1
-  };
-  stamp(x,y);
-  if(damage){
-    rect(x-19,y,6,13,'#050c19');rect(x-20,y,1,8,'#ff9030');
+// Scripted coating followed by a laser. The puck sprite stays rank invariant.
+function gleekPreview(p,b,t){
+  const m=p.mods,s=t%3.6,team=p.side,x=56;
+  pen.save();if(!team){pen.translate(0,92);pen.scale(1,-1)}
+  paddleBody(p,x,46,GLEEK);pen.restore();
+  if(m.acidBrick)acidTrap(22,18,t);
+  if(m.acidWall)acidPatch(109,23,-1,t,30);
+  const fire=s>=2.65,wet=m.acid&&s>=.8;
+  for(let i=-24;i<24;i++){
+    if(fire&&Math.abs(i+.5)<3)continue;
+    const covered=wet&&Math.abs(i+.5)<ACID_WIDTH[m.acid]/2;
+    const burst=covered&&fire&&m.catalyst;
+    const depth=burst?6:covered?Math.min(3,Math.floor((s-.8)/.8)):0;
+    const active=covered?!burst&&s<3.2:fire&&m.coat&&Math.abs(i+.5)<7;
+    rect(x+i,1,1,9-depth,teams[1-team]);
+    if(active)rect(x+i,8-depth,1,2,venom)
   }
-  if(r[3]){
-    const h=18*(t*1.4%1);
-    for(let i=-2;i<=2;i++)rect(x+i*h*.4,y-h-3,1.25,3,k[3])
+  if(fire&&s<2.84){
+    if(m.catalyst)catalystRay(x,1,39,6,t);
+    else rect(x-3,1,6,39,teams[team])
   }
-  if(r[4]){
-    for(let i=0;i<5;i++)rect(u-i*3-5,v+Math.round(Math.sin(i+t*3)*2),1.7,1.7,k[4])
-  }
-  if(r[5]){
-    for(const j of [-1,1])for(let i=0;i<3;i++)rect(u+i*1.6,v+j*(4+i%2),1,1,k[5])
-  }
-  if(r[6]){
-    for(let i=0;i<3;i++)circle(u+5+i*2,v+3-i*2,1,k[6],.6)
-  }
-  rect(u-4,v-2.5,8,5,edge);rect(u-2.5,v-4,5,8,edge);rect(u-3.5,v-3.5,7,7,edge);
-  rect(u-3,v-2,6,4,ivory);rect(u-2,v-3,4,6,ivory);
-  const ink=team?'#112548':'#62132d';
-  for(let i=-2;i<=2;i++)rect(u+i-.5,v-i-.5,1.25,1.25,ink);
-  rect(u-1.5,v-1.5,3,3,'#499828')
+  const own=s<.8;b.owner=own?team:1-team;
+  b.x=x+Math.max(0,s-.8)*22;b.y=14+Math.abs(s-.8)*27;
+  b.speed=140;b.vx=0;b.vy=own?-140:140;
+  for(let i=0;i<20;i+=2){b.trail[i]=b.x;b.trail[i+1]=b.y}
+  if(s<1.6)puck(b,own?GLEEK:PONGBOT,t)
 }
 
 const phaseDemo={x:56,y:17,type:'pulse'};
 const b={owner:1,ptr:0,trail:new Float32Array(20)},controls=$('controls');
 let levels={},paused=mutedMotion.matches,damage=false,seconds=.21,prev=0;
-let catalogue=gear,id=0,team=1,p,hull,ranks,buttons=[];
+let catalogue=gear,id=0,team=1,p,ranks,buttons=[];
 const costOf=values=>catalogue.reduce((sum,item,i)=>sum+item.cost*values[i],0);
 function make(tag,label,parent){
  const el=document.createElement(tag);el.textContent=label;parent.append(el);return el
 }
 function loadPilot(index){
- id=index;catalogue=id===3?spiderGear:id===2?glitterGear:id===BOILER?boilerGear:gear;
+ id=index;catalogue=id===4?gleekGear:id===3?spiderGear:id===2?glitterGear:id===BOILER?boilerGear:gear;
  const spec=builds[id];
  document.documentElement.style.setProperty('--aqua',spec.accent);
  Array.from($('pilots').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===id));
  $('pilot').textContent=spec.name.toUpperCase();$('style').textContent=spec.style;
- $('status').textContent=id>3?'Concept preview':'Playable · New Run / '+spec.name;
+ $('status').textContent='Playable · Practice / '+spec.name;
  $('plan').textContent=spec.plan;$('counter').textContent=spec.counter;$('growth').textContent=spec.growth;
  $('speedbar').hidden=!!id;
  $('guide').replaceChildren();$('routes').replaceChildren();controls.replaceChildren();
- $('rules').textContent=id>3?'Proposed solo rules. The motion shows equipment, not a simulated match. Choose any part first. Fire spends queued weapons before a replacement laser. Ranks increase power while puck art stays fixed.':'Build 19 uses these effects in the selected solo run. The workshop uses scripted motion and the game renderer. Change ranks freely without spending coins.';
+ $('rules').textContent='Build 21 uses these effects in the selected solo run. The workshop uses scripted motion and the game renderer. Change ranks freely without spending coins.';
  buttons=spec.parts.map(([name,info],i)=>{
-   if(i===0||i===4){
+   if(i===0||i===(id===4?2:4)){
      const h=make('h2',i?'Puck':'Paddle',controls);
      make('small',i?'Same art at every rank':'Tap to cycle ranks',h)
    }
@@ -2262,7 +2519,7 @@ function loadPilot(index){
  damage=false;$('cut').textContent='Damage';$('full').click()
 }
 function setMaterial(){
- p=paddle(team);p.mods=b.mods=levels;resetMaterial(p,id===0,id===2,id===3);b.owner=team;b.big=!!levels.wreck;
+ p=paddle(team);p.mods=b.mods=levels;resetMaterial(p,id===0,id===2,id===3,id===4);b.owner=team;b.big=!!levels.wreck;
  if(damage){cut(p,104,id===3?10:5);divot(p,144)}
  $('team').textContent=team?'Blue':'Red';
  $('team').setAttribute('aria-label',team?'Blue team. Switch to red':'Red team. Switch to blue');
@@ -2271,7 +2528,6 @@ function setMaterial(){
 function refresh(note){
  levels=Object.fromEntries(catalogue.map((k,i)=>[k.id,ranks[i]]));
  setMaterial();
- if(id>3)hull=conceptHull(id,team,ranks);
  buttons.forEach((button,i)=>{
    const n=ranks[i],k=catalogue[i];
    gearIcon(button.firstChild,id,i,team);
@@ -2284,7 +2540,7 @@ function refresh(note){
 }
 $('team').onclick=()=>{team=1-team;refresh($('note').textContent)};
 $('base').onclick=()=>{ranks=catalogue.map(()=>0);refresh('Base equipment. Tap a part to add it, increase its rank or switch it off.')};
-$('full').onclick=()=>{ranks=catalogue.map(()=>1);refresh(id===3?'Watch the wall spider catch, aim and launch. Tap Damage to see Silk protect a gap.':'All seven upgrades at rank I. Tap a part for its effect or try an opening build.')};
+$('full').onclick=()=>{ranks=catalogue.map(()=>1);refresh(id===4?'Five upgrades equipped. Watch Catalyst consume the coating. Try Base to build your own kit.':id===3?'Watch the wall spider catch, aim and launch. Tap Damage to see Silk protect a gap.':'All seven upgrades at rank I. Tap a part for its effect or try an opening build.')};
 $('cut').onclick=()=>{
  damage=!damage;setMaterial();
  $('cut').textContent=damage?'Repair':'Damage';updateSpeed()
@@ -2294,7 +2550,7 @@ $('pause').onclick=()=>{paused=!paused;playback()};
 function updateSpeed(){
  const s=Number($('speed').value);
  $('value').textContent=s+' px/s';
- $('boomDepth').textContent=id===BOILER?'Mass '+p.count:id===2?'Deception':id===3?'Control':id?'Art study':!levels.boom?'Build 19':s<BOOM_SPEED?'Boom at 174 px/s':
+ $('boomDepth').textContent=id===BOILER?'Mass '+p.count:id===2?'Deception':id===3?'Control':id?'Corrosion':!levels.boom?'Build 21':s<BOOM_SPEED?'Boom at 174 px/s':
    'Boom depth '+(1+levels.boom+Number(s>=215)+Number(s>=256))+' px';
  render()
 }
@@ -2307,7 +2563,7 @@ function render(){
  for(let x=1;x<112;x+=5)for(let y=1;y<58;y+=5)rect(x,y,.22,.22,'#1d3b52');
  for(let y=4;y<58;y+=5)for(let x of [1,109])rect(x,y,1.7,.26,'#396579');
  if(id===3){spiderPreview(p,b,t,damage);return}
- if(id>3){conceptScene(id,team,ranks,t,hull,damage);return}
+ if(id===4){gleekPreview(p,b,t);return}
  p.v=levels.speed?Math.cos(t*2.3)*paddleSpeed(levels):0;
  p.spinFlash=levels.spin&&a>1.78 ? .18 : 0;p.spark=levels.charge&&a>1.78 ? .15 : 0;
  const period=PULSE_INTERVAL*DT,shot=Math.floor(a/period);
