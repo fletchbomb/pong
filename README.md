@@ -1,4 +1,4 @@
-# Pong With Lasers · Build 15
+# Pong With Lasers · Build 19
 
 [Play on GitHub Pages](https://fletchbomb.github.io/pong/) or open index.html in a browser. Solo runs and exhibitions work offline.
 
@@ -8,9 +8,9 @@
 
 Drag below the center line to aim. Tap above it to shoot the logo from the paddle’s current position. The molten cuts weld back together. On a keyboard use the arrows and Space. Enter opens the exhibition picker.
 
-**New Run** offers Jett, Boiler and Glitter. Tap a portrait to go to the opening shop. Back returns to the portraits and keeps your purchases while you switch between them. Choosing New Run from the title starts fresh.
+**New Run** offers Jett, Boiler, Glitter and Spider. Tap a portrait to go to the opening shop. Back returns to the portraits and keeps your purchases while you switch between them. Choosing New Run from the title starts fresh.
 
-**Play**, **Multiplayer** and the private invite flow offer all four pilots. Tap the portrait to start the exhibition, search for a player or enter the private room. On a keyboard use the arrows and Enter. Back cancels the selection. Rematches keep the same pilots.
+**Play**, **Multiplayer** and the private invite flow offer all five pilots. Tap the portrait to start the exhibition, search for a player or enter the private room. On a keyboard use the arrows and Enter. Back cancels the selection. Rematches keep the same pilots.
 
 The title starts with Pongbot 2000 and remembers the pilot from the last match started in this browser when local storage is available. Browsing or canceling a queue leaves the portrait unchanged. Tap the bottom-left portrait and choose a pilot to read the Move Codex. It lists every upgrade, its cost and the rules for each rank. Browsing leaves your build alone.
 
@@ -26,7 +26,7 @@ You control cyan at the bottom. Drag below the center line to move. Tap above it
 
 - Aim with the point of impact. The farther from center you hit, the wider the return. Slide with the puck to drive it faster on this flight or swipe against it to cut back across the court. A glancing hit can kick sideways and still go past.
 - Every point starts with one puck and four bricks. Only Split adds a puck. Missing the last puck or losing every pixel costs the point. Both paddles reset, and queued lasers carry over to the next point.
-- A return claims the puck for your side. All pilots collect green bricks and lasers through their pucks. A neutral puck only changes the court or itself.
+- A return claims the puck for your side. Green bricks and lasers go to the pilot who breaks them. A neutral puck only changes the court or itself.
 - Laser charge takes 4.5 seconds. From four bars to just under ten, firing gives you a thin two-pixel cut and restarts the charge. Your gray special stays queued. At ten bars the next laser flashes white and takes on its own color. The oldest special fires first. The standard laser cuts six pixels at full charge.
 - Tap Pause to browse Bricks, Weapons and Pucks. In multiplayer, either player can pause or resume the shared game. Forfeit awards the match to the opponent.
 
@@ -36,6 +36,32 @@ Jett has a painted lightning bolt, a straight contact rail and a swept underside
 
 Play and Multiplayer keep the same rectangular metal for everyone. Steel backing fills the area below the wing in those modes. The puck rim shows the last hitter, blue for you and red for your opponent. The neutral serve is cream. Jett’s puck has a diagonal stripe. A Mine keeps its own symbol.
 
+## Pilot workshop
+
+Open [the workshop](https://fletchbomb.github.io/pong/workshop.html). Choose a pilot and tap parts to cycle ranks. Switch between blue and red, compare Base and Full Kit, or try either opening build for up to 240 coins. Full Kit equips one of everything. Expand the guide for each upgrade, then see how the build grows after two wins. Nothing you do here spends run coins.
+
+Jett, Boiler, Glitter and Spider use the game renderer and scripted flights. Boiler shows the remaining mass in pixels. Use Damage to compare a center cut with a burned wing. Use Puck Speed to check the Sonic Boom threshold. Overload has three ranks and Sonic Boom has two. Each keeps the same art at every rank. The rank indicators and damage readout change.
+
+Gleek remains a concept. Only New Run uses character upgrades. Play and Multiplayer use equal equipment and standard paddle geometry.
+
+## Spider Run
+
+Choose **New Run → Spider**. Start with 240 coins and earn 100 for each of the first two wins. Face Pongbot 2000, Pulse Jett and Heavy Boiler in first-to-two duels. The contact edge is flat. The legs taper at the back, so a hit can cut through a thin section sooner.
+
+| Paddle upgrade | Coins per rank | Rules |
+|---|---:|---|
+| Sticky | 60 | Hold one return for up to 1 / 2 seconds. Drag below center to move and aim, then tap above center or press Space to release. The dotted line shows the launch direction. A timeout or a hole under your grip releases the puck. Other pucks bounce normally. |
+| Web Line | 70 | A rail spider weaves a shallow diagonal every 10 / 7 seconds. Once bright, the line turns one opponent-owned incoming puck back, then breaks. |
+| Silk | 40 | Bridge the widest interior gap for one return. After a save, the next strand takes 6 / 3 seconds. Repairs close the gap. |
+| Trip Laser | 60 | Fire marks a lane for 3 seconds. The first puck to cross it triggers a beam, 12 columns at full charge or 2 early. Another mark replaces it. A held puck takes priority over firing. Full charge still spends queued weapons first. |
+
+| Puck upgrade | Coins per rank | Rules |
+|---|---:|---|
+| Wall Latch | 60 | On the first bank of a return, a spider holds the puck for 0.45 seconds. It tracks the opposite paddle until launch. The puck leaves at its original speed. Bricks can still interrupt the shot. |
+| Web Puck | 50 | Slow the other paddle to half speed for 1 / 2 seconds on impact. Another hit refreshes the timer. Guard blocks the web. |
+
+**Ambush** costs 230 coins. Mark a lane with Trip Laser before Sticky catches a return. Aim through the mark and toward a side wall. Wall Latch aims the bank and Web Puck slows the next defense. **Safety Net** costs 220 coins. Use Sticky and Web Puck while Silk and Web Line cover two different approaches. In the workshop, tap **Damage** to see Silk span a hole.
+
 ## Glitter Run
 
 Take 240 coins into three first-to-two duels against Pongbot 2000, Pulse Jett and Heavy Boiler. Earn 100 coins per win before the next duel. Glitter’s striking edge stays flat. The stepped back edge determines how much metal each column can lose. The colored static has no effect on collisions.
@@ -44,13 +70,15 @@ Take 240 coins into three first-to-two duels against Pongbot 2000, Pulse Jett an
 | --- | ---: | ---: | --- |
 | Phantom | 60 | 3 | A translucent paddle follows your movement at midcourt. It appears after 12, 10 or 8 seconds of live play, returns one incoming puck and recharges. Lasers pass through. |
 | Side Door | 70 | 1 | Move through either rail. The part that crosses comes out the other side, with damage intact. |
-| Sleight | 40 | 2 | Reverse within 150 ms of a return to add 12 or 24 degrees in your new direction, up to the normal angle limit. |
-| Marionette | 50 | 3 | Move to steer the last puck you returned. Higher ranks pull harder. The next contact breaks control. Returning another puck moves control to that puck. |
-| Scrambler | 60 | 1 | A center return within eight pixels of the middle rearranges existing damage when it hits the opponent. Guard blocks it. |
-| Trap Door | 40 | 1 | On each side-wall hit your puck has a 25% chance to continue from the opposite wall. |
-| Soft Touch | 30 | 2 | Hit with the outer fifth on either side to slow the flight by 15% or 25%. The effect ends at the next paddle return. |
+| Glitch Spin | 40 | 2 | Swipe as you return the puck. It bends toward your swipe, then weaves from side to side. Faster swipes and higher ranks increase the bend. |
+| Scrambler | 60 | 1 | Replaces your standard laser. Cut two columns at full charge or one early. The first hit shuffles enemy damage once. Guard blocks it. Queued weapons fire first at full charge. |
+| Marionette | 50 | 3 | Move to steer the last puck you returned. Higher ranks pull harder. The next wall or paddle contact or ordinary brick bounce breaks control. Returning another puck transfers control to it. |
+| Trap Door | 40 | 3 | Each side-wall hit has a 25%, 33% or 50% chance to send your puck through the opposite rail. |
+| Phase | 30 | 1 | Every return, including Phantom saves, travels through all bricks. Each brick breaks and applies its effect without a bounce. Marionette keeps steering through them. |
 
-**Puppeteer** spends 240 coins on Marionette III, Phantom and Soft Touch. Hit wide and steer the slower shot. **Vanishing Act** spends 210 on Side Door, Sleight, Scrambler and Trap Door. Cross the rail to line up a center hit, then reverse at contact.
+The first four upgrades attach to the paddle. Marionette, Trap Door and Phase affect your puck. Glitch Spin uses Jett’s 150 ms swipe window. With Marionette, movement steers the main path and Glitch Spin weaves around it. Only the original puck stays guided after a Phase split.
+
+**Puppeteer** spends 230 coins on Phantom, Glitch Spin, Marionette II and Phase. Swipe to start the weave, then guide the puck through a row of bricks. Collect each effect without interrupting your aim. **Vanishing Act** spends 170 on Side Door, Scrambler and Trap Door. Cross the rail for a clear laser shot, then play for a bank.
 
 ## Boiler Run
 
@@ -92,7 +120,7 @@ Puck upgrades apply when Jett returns a puck. Split copies inherit its upgrades.
 
 **Play** plays to five against the CPU. **Multiplayer** plays to five against another person. On two devices, open the same link and press Multiplayer and choose a pilot. Stay on the page. The queue is public and pairs the next two available browsers. After a three-second countdown, both players see themselves in cyan and the opponent in orange.
 
-Both players need Build 15 or later to see Glitter. With an earlier peer, Glitter appears as Jett for both players. Both players need Build 10 or later for the updated Pongbot. When playing a Build 07–09 opponent, a Pongbot selection uses Jett for that match so both games agree on pickup rules. The title remembers the pilot actually used in the match.
+Spider requires Build 19 on both devices. With an older peer, both devices show Jett for Spider. Both players need Build 15 or later to see Glitter. With an earlier peer, Glitter appears as Jett for both players. Both players need Build 10 or later for the updated Pongbot. When playing a Build 07–09 opponent, a Pongbot selection uses Jett for that match so both games agree on pickup rules. The title remembers the pilot actually used in the match.
 
 The **paper plane** beside Multiplayer opens the private match picker. Choose a pilot to create a room. Choose Share or Copy Link, send the link to one friend and keep the game open. Your friend taps Join Match and chooses a pilot. Anyone with the link can claim the second seat until someone joins or you cancel. A closed link never sends guests to public matchmaking.
 
@@ -116,7 +144,7 @@ The **paper plane** beside Multiplayer opens the private match picker. Choose a 
 | Echo | Cut 14 columns. A second 12-column shot fires automatically after 0.42 seconds from your new position. |
 | Comb | Five thin beams on five-pixel centers. |
 | Clamp | Play and Multiplayer only. Two 12-column beams leave a two-pixel center strip. |
-| Pulse Rifle | Replaces Clamp in both runs. One nine-pulse burst, even without the permanent upgrade. |
+| Pulse Rifle | Replaces Clamp in all solo runs. One nine-pulse burst, even without the permanent upgrade. |
 
 ## Online design
 

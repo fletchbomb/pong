@@ -85,7 +85,7 @@ dt{color:var(--paper);font-weight:bold}dd{margin:0}
 <h2>After two wins</h2><p id="growth"></p>
 <h2>Counterplay</h2><p id="counter"></p></section>
 </figure><aside id="controls"></aside></div>
-<details><summary class="mono">All seven upgrades &amp; rank effects</summary><dl id="guide"></dl>
+<details><summary class="mono">Upgrades &amp; rank effects</summary><dl id="guide"></dl>
 <p id="rules"></p></details>
 </main>
 <script>
@@ -116,11 +116,16 @@ function glitchDepth(width,u){
   const d=Math.min(u,width-1-u)-(width-W)/2;
   return d>=W/2-8?12:glitchSteps[Math.floor(d/4+8)%8]
 }
+// The paired legs taper away from a flat contact face, even after Grow.
+function spiderDepth(width,u){
+  const x=Math.abs(u+.5-width/2);
+  return x<8?12:Math.max(6,11-Math.floor(x%10))
+}
 function setWing(p){
   const mask=new Uint8Array(p.width*H);
   let size=0;
   for(let u=0;u<p.width;u++){
-    const depth=p.glitch?glitchDepth(p.width,u):wingDepth(p.width,u);
+    const depth=p.spider?spiderDepth(p.width,u):p.glitch?glitchDepth(p.width,u):wingDepth(p.width,u);
     for(let y=0;y<depth;y++)mask[(p.side?y:H-1-y)*p.width+u]=1;
     size+=depth
   }
@@ -129,13 +134,14 @@ function setWing(p){
 // Extra plating grows away from the contact face. The rail stays at y ± 6.
 const padTop=p=>p.y+(p.side?-6:6-p.rows);
 const ballExtra=b=>b.big?R:0;
-function resetMaterial(p,wing=false,glitch=false){
+function resetMaterial(p,wing=false,glitch=false,spider=false){
+  p.spider=spider;
   p.glitch=glitch;
   p.rows=H+(p.mods?.plate||0);
   const N=W*p.rows;
   p.width=W;p.shards=new Uint8Array(W);p.waiting=new Uint8Array(N);
   p.heat=new Float32Array(N);p.shape=null;p.capacity=N;
-  if(wing||glitch)setWing(p);
+  if(wing||glitch||spider)setWing(p);
   p.cells=p.shape?p.shape.slice():new Uint8Array(N).fill(1);
   p.count=p.capacity;extent(p)
 }
@@ -144,7 +150,8 @@ function extent(p){
   let a=W,b=-1;
   for(let i=0;i<N;i++)if(p.cells[i]){a=Math.min(a,i%W);b=Math.max(b,i%W)}
   p.shards.fill(0);
-  for(const r of runs(p))if(r.len<=3){
+  p.strips=runs(p);
+  for(const r of p.strips)if(r.len<=3){
     const u=r.off+HALF-r.len/2;
     p.shards.fill(1,u,u+r.len);
   }
@@ -344,28 +351,37 @@ const boilerGear=[
   {id:'wreck',name:'Wrecking Ball',cost:30,max:1,info:['Center returns','double puck size.']},
   {id:'magnet',name:'Green Magnet',cost:60,max:1,info:['Curve toward','green bricks.']}
 ];
+const trapPercent=[0,25,33,50];
 const glitterGear=[
   {id:'phantom',name:'Phantom',cost:60,max:3,info:['Midcourt ghost','saves one puck.']},
   {id:'door',name:'Side Door',cost:70,max:1,info:['Wrap around','both rails.']},
-  {id:'sleight',name:'Sleight',cost:40,max:2,info:['Reverse before','impact to feint.']},
+  {id:'spin',name:'Glitch Spin',cost:40,max:2,info:['Swipe to make','returns zigzag.']},
+  {id:'scramble',name:'Scrambler',cost:60,max:1,info:['Thin laser mixes','enemy damage.']},
   {id:'string',name:'Marionette',cost:50,max:3,info:['Steer your last','return by moving.']},
-  {id:'scramble',name:'Scrambler',cost:60,max:1,info:['Center hits mix','enemy damage.']},
-  {id:'trap',name:'Trap Door',cost:40,max:1,info:['25% wall wrap','on each bank.']},
-  {id:'soft',name:'Soft Touch',cost:30,max:2,info:['Edge shots slow','for one flight.']}
+  {id:'trap',name:'Trap Door',cost:40,max:3,info:['25 / 33 / 50%','wall wrap.']},
+  {id:'phase',name:'Phase',cost:30,max:1,info:['Take pickups.','No bounce.']}
 ];
-const BOILER=1,PONGBOT=2,GLITTER=3;
-const gearFor=id=>[gear,boilerGear,[],glitterGear][id];
+const spiderGear=[
+  {id:'sticky',name:'Sticky',cost:60,max:2,info:['Drag to aim.','Fire to release.']},
+  {id:'line',name:'Web Line',cost:70,max:2,info:['Rail spider','blocks a return.']},
+  {id:'silk',name:'Silk',cost:40,max:2,info:['Bridge a gap','for one save.']},
+  {id:'trip',name:'Trip Laser',cost:60,max:1,info:['Mark a lane.','Cross to fire.']},
+  {id:'latch',name:'Wall Latch',cost:60,max:1,info:['Wall spider','aims your bank.']},
+  {id:'web',name:'Web Puck',cost:50,max:2,info:['Slow the foe','on impact.']}
+];
+const BOILER=1,PONGBOT=2,GLITTER=3,SPIDER=4;
+const gearFor=id=>[gear,boilerGear,[],glitterGear,spiderGear][id];
 const glitterStages=['PONGBOT 2000','JETT / PULSE','BOILER / HEAVY'];
 const boilerStages=['PONGBOT 2000','JETT / PULSE','JETT / IMPACT'];
 const jettKits=[null,null,{charge:3,rifle:1,speed:1},{overload:2,boom:1,pierce:1}];
-const pilotNames=['JETT','BOILER','PONGBOT 2000','GLITTER'];
+const pilotNames=['JETT','BOILER','PONGBOT 2000','GLITTER','SPIDER'];
 const stages=[pilotNames[PONGBOT],'THE MINER','THE FOREMAN'];
 const WIN_COINS=100;
 class SoloRun{
   constructor(pilot=0){
     this.pilot=pilot;
     this.gear=gearFor(pilot);
-    this.opponents=pilot===GLITTER?glitterStages:pilot===BOILER?boilerStages:stages;
+    this.opponents=pilot===GLITTER||pilot===SPIDER?glitterStages:pilot===BOILER?boilerStages:stages;
     this.stage=1;this.coins=240;this.levels={};this.carry=[];
   }
   buy(item){
@@ -382,12 +398,111 @@ class SoloRun{
   }
 }
 
+// Spider equipment exists only on the lower side of a solo run.
+// A caught puck stays in the match (including for Minus), but has no sweep.
+const LINE_WALK=96,LATCH_WAIT=54;
+const lineHeight=(p,x)=>232+p.slope*(x-120);
+const stickyAim=(p,b)=>clamp((p.x-b.startX)*1.25,-55,55);
+function latchAim(b,foe){
+  const target=clamp(foe.x,16,224);
+  return Math.atan2(target-b.x,b.y-foe.y-FACE)/DEG
+}
+function resetSpider(p){
+  p.grip=p.silk=p.trip=null;
+  p.silkWait=p.lineTicks=0;p.slope=.09;p.webLine=false;
+  p.lastStrips=null
+}
+function mendSilk(p){
+  p.lastStrips=p.strips;p.silk=null;
+  for(let i=1;i<p.strips.length;i++){
+    const a=p.strips[i-1],b=p.strips[i];
+    const left=a.off+a.len/2,right=b.off-b.len/2;
+    if(!p.silk||right-left>p.silk.width)p.silk={left,right,width:right-left}
+  }
+}
+function releaseGrip(p){
+  const b=p.grip;p.grip=null;
+  b.stopped=false;launch(b,stickyAim(p,b),-1)
+}
+function tickSpider(g){
+  const [foe,p]=g.pads,m=p.mods;
+  if(p.trip&&!--p.trip.ticks)p.trip=null;
+  if(p.grip){
+    const b=p.grip;
+    if(!g.balls.includes(b))p.grip=null;
+    else if(p.fire||!--b.wait||!metalAt(p,p.x+b.offset)){
+      releaseGrip(p);p.fire=false
+    }
+  }
+  if(m.silk){
+    if(p.silkWait>0)p.silkWait--;
+    if(!p.silkWait&&p.lastStrips!==p.strips)mendSilk(p)
+  }
+  if(m.line&&!p.webLine&&++p.lineTicks>=120*(13-3*m.line))p.webLine=true;
+  for(const b of g.balls)if(b.stopped&&b!==p.grip&&!--b.wait){
+    b.stopped=false;launch(b,latchAim(b,foe),-1)
+  }
+}
+// Compare exact crossings with the next rail, paddle or brick event.
+function spiderSweep(b,p,dt,e){
+  if(p.trip&&b.vx){
+    const t=(p.trip.x-b.x)/b.vx;
+    if(t>=0&&t<=dt&&t<e.t){e.kind='trip';e.t=t;e.target=p}
+  }
+  if(b.vy<=0)return;
+  if(p.webLine&&b.owner===0){
+    const closing=b.vy-p.slope*b.vx;
+    const t=(lineHeight(p,b.x)-R-ballExtra(b)-b.y)/closing;
+    if(closing>0&&t>=0&&t<=dt&&t<e.t){e.kind='webLine';e.t=t;e.target=p}
+  }
+  if(p.silk){
+    const t=(p.y-FACE-ballExtra(b)-b.y)/b.vy;
+    if(t<0||t>dt||t>=e.t)return;
+    const x=b.x-p.x+(b.vx-p.v)*t;
+    if(x>=p.silk.left&&x<p.silk.right){e.kind='silk';e.t=t;e.target=p}
+  }
+}
+function spiderReturn(g,b,e){
+  const p=e.target;
+  if(e.kind==='trip'){
+    if(p.trip){
+      const {x,w}=p.trip;p.trip=null;
+      g.pulse(1,x,w,'trip',BASE_TICKS)
+    }
+    return
+  }
+  const angle=e.kind==='silk'?b.angle:b.angle+2*Math.atan(p.slope)/DEG;
+  if(e.kind==='silk'){
+    if(!p.silk)return;
+    p.silk=null;p.lastStrips=null;p.silkWait=120*(9-3*p.mods.silk)
+  }else{
+    if(!p.webLine)return;
+    p.webLine=false;p.lineTicks=0;p.slope*=-1
+  }
+  b.mods=p.mods;b.owner=1;b.leg=++g.serial;b.through=false;b.dented=false;
+  b.big=false;b.spin=0;b.nicked=undefined;b.latched=false;
+  b.speed=clamp(b.speed-(b.bonus||0)+RETURN_GAIN,START,TOP_SPEED);b.bonus=0;
+  launch(b,clamp(angle,-66,66),-1);b.y-=.001;
+  g.stats.returns++;g.emit('return',b.x,b.y,1)
+}
+function catchPuck(p,b){
+  p.grip=b;b.stopped=true;b.wait=120*p.mods.sticky;
+  b.offset=b.x-p.x;b.startX=p.x;b.vx=b.vy=0;
+  b.y=p.y-FACE-.001
+}
+function latchPuck(b){
+  b.stopped=b.latched=true;b.wait=LATCH_WAIT;
+  b.x=b.vx>0?223.9999:16.0001;b.vx=b.vy=0
+}
+
 const weights={repair:8,guard:7,grow:7,split:30,minus:5,mine:9,fireball:10,swerve:4,speed:3,
   boost:6,twin:5,echo:5,comb:8,clamp:6};
 const prizes=Object.keys(weights);
 // Preserve the Build 07 brick sequence for ordinary and online matches.
 const runPrizes=prizes.map(k=>k==='clamp'?'pulse':k);
 const PULSE_COUNT=9,PULSE_INTERVAL=9;
+// Phantom normally makes a plain return. Phase applies to every Glitter return.
+const phaseOnly=Object.freeze({phase:1});
 const BOOM_SPEED=174,FLICK_TICKS=18;
 const paddleSpeed=mods=>410*(1+.20*(mods?.speed||0));
 const BOILER_SPEED=369,DRILL_TICKS=60;
@@ -427,8 +542,9 @@ class Match{
     // Solo fixes the seats. Exhibition and network matches pass court order.
     this.boiler=!!stage&&soloPilot===BOILER;
     this.glitter=!!stage&&soloPilot===GLITTER;
+    this.spider=!!stage&&soloPilot===SPIDER;
     if(stage){
-      const facesJett=this.boiler||(this.glitter&&stage===2);
+      const facesJett=this.boiler||((this.glitter||this.spider)&&stage===2);
       seats=[stage===1?PONGBOT:facesJett?0:BOILER,soloPilot]
     }
     if(seats)this.pilots=seats.slice();
@@ -439,7 +555,7 @@ class Match{
     this.stats={rallies:[],holes:0,demos:0,returns:0,items:0};
     this.pads[1].mods=this.mods;
     if(this.boiler&&stage>1)this.pads[0].mods=Object.freeze({...rivalKit});
-    if(this.glitter&&stage>1)this.pads[0].mods=Object.freeze(stage===2?{...jettKits[2]}:{plate:2,weight:2,wreck:1});
+    if((this.glitter||this.spider)&&stage>1)this.pads[0].mods=Object.freeze(stage===2?{...jettKits[2]}:{plate:2,weight:2,wreck:1});
     this.overload=!!(this.pads[0].mods?.overload||this.mods?.overload);
     if(stage)this.pads[1].queue.push(...carry.filter(isWeapon));
     this.serve();
@@ -455,17 +571,19 @@ class Match{
     this.thread=null;this.blasts=[];this.phase='serve';this.timer=.9;this.live=0;this.nextBox=BOX_PERIOD;this.think=0;
     this.balls.length=0;this.boxes.length=0;
     for(let p of this.pads){
-      resetMaterial(p,this.stage>0&&this.pilots[p.side]===0,this.glitter&&p.side===1);
-      p.ghost=false;p.ghostTicks=p.turn=p.lastMove=p.turnAge=0;
+      resetMaterial(p,this.stage>0&&this.pilots[p.side]===0,this.glitter&&p.side===1,this.spider&&p.side===1);
+      if(p.spider)resetSpider(p);
+      p.webTicks=0;
+      p.ghost=false;p.ghostTicks=0;
       p.attack=120;p.rethink=0;p.nextShot=this.stage===3?1.5:2.3;
       p.x=p.aim=120;p.v=p.stroke=p.tick=p.flash=p.warning=p.shield=p.hit=0;
       p.burst=p.cool=p.spark=p.flick=p.flickTime=p.spinFlash=0;p.loaded='';p.charge=1;p.heat.fill(0);p.pending=p.fire=false;p.dirty=true;
     }
     this.beams.length=this.echoes.length=0;
-    if(!this.boiler&&!this.glitter&&this.stage===3)this.pads[0].queue.push('twin');
+    if(!this.boiler&&!this.glitter&&!this.spider&&this.stage===3)this.pads[0].queue.push('twin');
     const sign=this.random()>.5?1:-1,dir=this.serveTo?1:-1;
     const first=this.ball(120,216,START,sign*(10+12*this.random()),dir);
-    if(!this.boiler&&!this.glitter&&this.stage===2)first.trait='mine';
+    if(!this.boiler&&!this.glitter&&!this.spider&&this.stage===2)first.trait='mine';
     // Keep the neutral serve clear, with a Split in a return lane.
     const places=[[68,49],[-63,-54],[72,-46],[-52,51]];
     for(let i=0;i<places.length;i++){
@@ -536,21 +654,32 @@ class Match{
     this.burn(beam);
   }
   burn(beam,fromX){
+    // The thin ray stays visible after impact. Never cut the shuffled metal again.
+    if(beam.spent)return;
     const q=this.pads[1-beam.side];
     let lost=cut(q,beam.x,beam.w,fromX,beam.pulse);
     if(lost)this.emit('slag',clamp(beam.x,12,228),q.y,q.side,Math.min(20,lost/6));
+    if(lost&&beam.kind==='scramble'){
+      beam.spent=true;
+      if(scramble(q,this.balls,()=>this.random()))this.emit('scramble',beam.x,q.y,q.side)
+    }
     if(q.shield&&metalAt(q,beam.x)&&!beam.blocked){
       beam.blocked=true;this.emit('guard',beam.x,q.y,q.side)
     }
   }
   shoot(p){
+    if(p.grip){releaseGrip(p);return}
     if(p.burst||p.charge<.4-EPS){p.tick=.15;return}
     const full=p.charge>=1-EPS,kind=full&&isWeapon(p.held)?p.queue.shift():p.mods?.rifle?'pulse':'base';
     const x=muzzle(p),s=p.side;
     p.charge=0;p.flash=0;
     // Partial charge keeps pickups queued. The rifle fires a shorter burst.
     const life=full?(kind==='base'?BASE_TICKS:kind==='comb'||kind==='clamp'?4:12):3;
-    if(kind==='base'&&full&&p.mods?.drill){
+    if(kind==='base'&&p.mods?.trip){
+      p.trip={x,w:full?12:2,ticks:360};this.emit('wall',x,p.y,s)
+    }else if(kind==='base'&&p.mods?.scramble){
+      this.pulse(s,x,full?2:1,'scramble',life)
+    }else if(kind==='base'&&full&&p.mods?.drill){
       this.pulse(s,x,4,'drill',DRILL_TICKS)
     }else if(kind==='pulse'){
       // A burst samples the carriage anew on each pulse. Partial bursts keep queued weapons.
@@ -575,8 +704,9 @@ class Match{
     let i=this.boxes.indexOf(c);if(i<0)return;
     this.boxes.splice(i,1);this.stats.items++;
     if(b.mods?.magnet&&['repair','guard','grow'].includes(c.type))b.magnetSpent=true;
-    if(!b.mods?.pierce)reflect(b,e.nx,e.ny);
-    else this.emit('debris',c.x,c.y,b.owner);
+    if(b.mods?.phase)this.emit('phase',c.x,c.y,b.owner,b.id);
+    else if(b.mods?.pierce)this.emit('debris',c.x,c.y,b.owner);
+    else reflect(b,e.nx,e.ny);
     let p=this.pads[b.owner],type=c.type;
     this.emit('pickup',c.x,c.y,b.owner,type);
     if(type==='split'){
@@ -585,17 +715,20 @@ class Match{
         let angle=b.angle+(b.angle>0?-14:14),dir=b.dir;
         if(Math.abs(e.nx)>.7){angle=Math.sign(e.nx)*32;dir=-dir}
         const copy=this.ball(b.x+e.nx*.01,b.y+e.ny*.01,b.speed,angle,dir,b.owner);
-        copy.bonus=b.bonus;copy.mods=b.mods;copy.spin=b.spin;
-        copy.scrambled=b.scrambled;copy.big=b.big;copy.mass=b.mass;copy.magnetSpent=b.magnetSpent;
+        copy.bonus=b.bonus;copy.mods=b.mods;copy.spin=b.spin;copy.latched=b.latched;
+        copy.spinDistance=b.spinDistance;copy.big=b.big;copy.mass=b.mass;copy.magnetSpent=b.magnetSpent;
       }
     }else if(type==='minus'){
       this.detonate(b);
     }else if(type==='speed'){
+      const previous=b.speed;
       if(this.overload){
         const capped=Math.min(b.speed,TOP_SPEED);
         b.speed+=.14*capped*capped/b.speed
       }else b.speed=Math.min(TOP_SPEED,b.speed*1.14);
-      launch(b,b.angle,b.dir)
+      // Swerve's instantaneous velocity can differ from its underlying angle.
+      if(b.mods?.phase){b.vx*=b.speed/previous;b.vy*=b.speed/previous}
+      else launch(b,b.angle,b.dir)
     }else if(type==='swerve')b.swirl=true;
     else if(type==='mine'||type==='fireball')b.trait=type;
     else if(p)this.grant(p,type)
@@ -607,12 +740,18 @@ class Match{
     if(type==='grow'&&grow(p,this.balls))this.emit('weld',p.x,p.y,p.side);
   }
   contact(b,e){
-    if(b===this.thread){this.thread=null;b.guided=false}
+    if(b===this.thread&&!(e.kind==='box'&&b.mods?.phase)){
+      this.thread=null;b.guided=false
+    }
+    if(e.kind==='trip'||e.kind==='silk'||e.kind==='webLine'){spiderReturn(this,b,e);return}
     if(e.kind==='wall'){
-      if(b.mods?.trap&&this.random()<.25){
+      if(b.mods?.latch&&!b.latched&&b.y>this.pads[0].y+FACE){
+        latchPuck(b);this.emit('wall',b.x,b.y,b.owner);return
+      }
+      if(b.mods?.trap&&this.random()<trapPercent[b.mods.trap]/100){
         b.x=b.vx>0?16.0001:223.9999;
         for(let i=0;i<b.trail.length;i+=2)b.trail[i]=b.x;
-        this.emit('wall',b.x,b.y,b.owner);return
+        this.emit('portal',b.x,b.y,b.owner);return
       }
       b.vx*=-1;b.angle*=-1;if(b.spin)b.spin*=-1;b.x=clamp(b.x,16.0001+ballExtra(b),223.9999-ballExtra(b));
       this.emit('wall',b.x,b.y,b.owner);return;
@@ -624,15 +763,13 @@ class Match{
       p.ghost=false;p.ghostTicks=0;
       const offset=localDX(p,b.x-p.x)/(p.width/2);
       b.owner=p.side;b.leg=++this.serial;b.through=false;b.dented=false;
-      b.mods=null;b.big=b.scrambled=false;b.spin=0;b.nicked=undefined;
+      b.mods=p.mods?.phase?phaseOnly:null;b.big=false;b.spin=0;b.nicked=undefined;
+      this.emit('phantom',b.x,216,p.side);
       b.speed=clamp(b.speed-(b.bonus||0)+RETURN_GAIN,START,TOP_SPEED);b.bonus=0;
       launch(b,clamp(.73*b.angle+23*offset,-66,66),-1);
       this.stats.returns++;this.emit('return',b.x,b.y,p.side);return
     }
-    if(b.scrambled&&b.owner!==p.side&&b.vy*dir<0){
-      b.scrambled=false;
-      if(scramble(p,this.balls,()=>this.random()))this.emit('boom',b.x,p.y,b.owner)
-    }
+    if(b.mods?.web&&b.owner!==p.side&&b.vy*dir<0&&!p.shield)p.webTicks=120*b.mods.web;
     if(b.trait==='fireball'&&b.vy*dir<0&&b.burned!==p.side){
       b.burned=p.side;
       if(p.shield>0)this.emit('guard',b.x,p.y,p.side);
@@ -683,13 +820,10 @@ class Match{
       const offset=clamp(localDX(p,b.x-p.x)/(p.width/2),-1,1);
       const chop=swipe*b.vx<0,drive=swipe*b.vx>0;
       const m=p.mods,boost=this.overload;
-      b.mods=m;b.dented=false;
-      if(this.glitter){
-        b.scrambled=!!m?.scramble&&Math.abs(localDX(p,b.x-p.x))<8;
-        if(m?.string){
-          if(this.thread)this.thread.guided=false;
-          this.thread=b;b.guided=true;b.pull=0
-        }
+      b.mods=m;b.dented=false;b.latched=false;
+      if(m?.string){
+        if(this.thread)this.thread.guided=false;
+        this.thread=b;b.guided=true;b.pull=0
       }
       if(this.boiler||this.glitter){
         const center=Math.abs(b.x-p.x)<8;
@@ -705,9 +839,9 @@ class Match{
       const recent=p.flick*p.flickTime/FLICK_TICKS;
       const swing=Math.abs(recent)>Math.abs(velocity)?recent:velocity;
       b.spin=m?.spin&&Math.abs(swing)>=20 ? swing*(.00021+.00012*m.spin) : 0;
+      b.spinDistance=p.glitch&&b.spin?0:null;
       if(b.spin)p.spinFlash=.22;
-      const feint=m?.sleight&&p.turnAge>0?p.turn*m.sleight*12:0;
-      const angle=feint+.73*b.angle+23*offset+swipe*(chop?32:21)*(b.spin ? .55 : 1);
+      const angle=.73*b.angle+23*offset+swipe*(chop?32:21)*(b.spin ? .55 : 1);
       // Track permanent rally speed separately from the one-flight swipe bonus.
       let base=b.speed-(b.bonus||0);
       if(boost){
@@ -717,9 +851,9 @@ class Match{
       const driveBonus=(drive?10:chop?-7:0)*Math.abs(swipe);
       const swingBonus=m?.speed ? 14*m.speed*Math.min(1,Math.abs(swing)/410) : 0;
       b.speed=clamp(base+driveBonus+swingBonus,START-5,boost?Infinity:TOP_SPEED);
-      if(m?.soft&&Math.abs(offset)>=.6)b.speed*=m.soft===1?.85:.75;
       b.bonus=b.speed-base;
       launch(b,clamp(angle,-66,66),dir);
+      if(b.guided)b.heading=b.angle;
       // If a fast carriage is sweeping across a corner, clear the exposed face.
       if(trapped||(b.vx-p.v)*e.nx+b.vy*e.ny<0)b.y=p.y+dir*(H/2+SHARD_CATCH+ballExtra(b)+.001);
       b.nicked=undefined;
@@ -727,6 +861,7 @@ class Match{
     b.x+=e.nx*.0001;b.y+=e.ny*.0001;
     b.owner=p.side;b.leg=++this.serial;b.through=false;this.stats.returns++;
     if(p.mods?.charge){p.charge=Math.min(1,p.charge+.10*p.mods.charge*(1+paceBonus(b.speed)));p.spark=.18}
+    if(p.mods?.sticky&&!p.grip&&metalAt(p,b.x))catchPuck(p,b);
     p.hit=.08;this.emit('return',b.x,b.y,p.side);
   }
   advance(dt){
@@ -736,6 +871,11 @@ class Match{
       wrapPaddle(p)
     }
     for(let b of this.balls){
+      if(b.stopped){
+        const p=this.pads[1];
+        if(p.grip===b)b.x=clamp(p.x+b.offset,16.0001,223.9999);
+        continue
+      }
       let prev=b.y;b.x+=dt*b.vx;b.y+=dt*b.vy;
       let p=this.pads[b.vy>0?1:0],line=p.y+(p.side?10:-10);
       if(!b.through&&(p.side?prev<=line&&b.y>line:prev>=line&&b.y<line)&&Math.abs(localDX(p,p.x-b.x))<p.width/2){
@@ -750,6 +890,7 @@ class Match{
     if(demolition)this.stats.demos++;else if(hole)this.stats.holes++;
     this.emit('goal',120,this.last?392:40,this.last,demolition);
     this.balls.length=0;this.boxes.length=0;
+    if(this.spider)resetSpider(this.pads[1])
   }
   destroyed(){
     const a=!this.pads[0].count,b=!this.pads[1].count;
@@ -779,7 +920,10 @@ class Match{
       for(let i=n-1;i>=0;i--){
         let b=this.balls[i],e=b.event;
         if((b.retire||e.kind==='exit'&&e.t<=t+EPS)&&b===this.thread)this.thread=null;
-        if(b.retire){this.balls.splice(i,1);continue}
+        if(b.retire){
+          if(this.pads[1].grip===b)this.pads[1].grip=null;
+          this.balls.splice(i,1);continue
+        }
         if(e.kind!=='exit'||e.t>t+EPS)continue;
         lost|=1<<e.side;hole=hole||b.through;
         if(b.trait==='mine'){
@@ -805,6 +949,7 @@ class Match{
     const live=this.phase==='live';
     if(live){
       this.live+=DT;
+      if(this.spider)tickSpider(this);
       if(this.ai&&this.think--<=0){pilot(this,this.pads[0]);this.think=this.stage===3?18:22}
       for(let p of this.pads){
         if(p.warning>0&&(p.warning-=DT)<=EPS){p.warning=0;p.fire=true}
@@ -838,19 +983,12 @@ class Match{
     for(let p of this.pads){
       p.fire=false;
       const cpuSpeed=this.stage===3?325:300;
-      const speed=this.online?410:p.side?(this.boiler?BOILER_SPEED:paddleSpeed(p.mods)):
+      let speed=this.online?410:p.side?(this.boiler?BOILER_SPEED:paddleSpeed(p.mods)):
         cpuSpeed*(1+.2*(p.mods?.speed||0));
+      if(p.webTicks>0){speed*=.5;p.webTicks--}
       p.v=clamp((steer(p,p.aim)-p.x)/DT,-speed,speed);
       p.stroke+=.22*(p.v-p.stroke);
       if(live&&p.mods?.phantom&&!p.ghost&&++p.ghostTicks>=120*(14-2*p.mods.phantom))p.ghost=true;
-      if(p.mods?.sleight){
-        if(p.turnAge>0)p.turnAge--;
-        if(Math.abs(p.v)>40){
-          const move=Math.sign(p.v);
-          if(move===-p.lastMove){p.turn=move;p.turnAge=18}
-          p.lastMove=move
-        }else if(Math.abs(p.stroke)<20)p.lastMove=0
-      }
       if(p.mods?.spin||p.mods?.speed){
         if(p.flickTime>0)p.flickTime--;
         if(Math.abs(p.v)>=20&&(p.v*p.flick<=0||Math.abs(p.v)>=Math.abs(p.flick)*p.flickTime/FLICK_TICKS)){
@@ -891,17 +1029,31 @@ class Match{
       b.trail[b.ptr]=b.x;b.trail[b.ptr+1]=b.y;b.ptr=(b.ptr+2)%20;
       b.highlight=Math.max(0,b.highlight-DT);
       if(b.y>82&&b.y<350)b.burned=undefined;
-      // Bend by distance travelled. Puck speed changes the flight time, not the curve.
-      if(b.spin){
+      if(b.stopped)continue;
+      if(b===this.thread){
+        // Steer the flight path. The weave is an offset, never steering input on the next tick.
+        b.pull+=(this.pads[1].v/410-b.pull)*.09;
+        b.heading=clamp(b.heading+b.pull*(50+35*b.mods.string)*DT,-66,66);
+        let weave=0;
+        if(b.spin){
+          b.spinDistance+=b.speed*DT;
+          const d=b.spinDistance;
+          weave=b.spin*(105*Math.sin(d*.064)+34*Math.sin(d*.113))
+        }
+        launch(b,clamp(b.heading+weave,-66,66),b.dir)
+      }else if(b.spin){
+        // Unguided returns keep their original distance-based curve.
         const ds=b.speed*DT;
-        b.angle=clamp(b.angle+b.spin*ds,-66,66);
+        let bend=b.spin*ds;
+        if(b.spinDistance!=null){
+          // Two waves start in the swipe direction. No random input or frame timing.
+          const d=b.spinDistance+ds*.5;
+          bend*=.6+4.9*Math.cos(d*.068)+2.85*Math.cos(d*.123);
+          b.spinDistance+=ds
+        }
+        b.angle=clamp(b.angle+bend,-66,66);
         b.spin*=Math.max(0,1-ds/240);
         if(!b.swirl)launch(b,b.angle,b.dir)
-      }
-      if(b===this.thread){
-        // Smooth the latest return toward the player's motion without steering copies.
-        b.pull+=(this.pads[1].v/410-b.pull)*.09;
-        launch(b,clamp(b.angle+b.pull*(50+35*b.mods.string)*DT,-66,66),b.dir)
       }
       if(b.mods?.magnet&&!b.magnetSpent)attract(b,this.boxes);
       if(b.swirl){
@@ -919,7 +1071,7 @@ class Match{
 }
 
 const teams=['#ff405b','#14e6ff'],gold='#ffb330',ivory='#fff5d8',mint='#74ffac';
-const colors={grow:mint,repair:mint,guard:mint,minus:'#ff8171',pulse:'#ff72d7',comb:'#ff85c2',clamp:'#c5acff',fireball:'#ff9535',
+const colors={trip:'#ff6995',scramble:'#ff48bb',grow:mint,repair:mint,guard:mint,minus:'#ff8171',pulse:'#ff72d7',comb:'#ff85c2',clamp:'#c5acff',fireball:'#ff9535',
   twin:'#f598ff',echo:'#7cdcff',boost:gold,split:'#b696ff',mine:'#ff5034',swerve:'#f3ec52',speed:'#65bfff'};
 const mutedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -928,15 +1080,15 @@ const mutedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const symbols=[
  [[72,36,18,9,18,36,72],[6,12,24,63,6,12,24],[62,65,93,85,81,30,0],[119,0,127,0,119,0,127],[28,34,73,85,73,34,28],[0,34,85,85,85,34,0],[8,42,9,127,9,42,8]],
  [[127,65,85,65,127,0,127],[42,84,42,0,127,65,62],[28,20,127,65,127,20,28],[8,28,8,62,8,127,8],[28,20,62,54,119,127,127],[28,62,127,127,127,62,28],[99,99,65,65,65,34,28]],
- [[28,34,85,65,93,85,0],[65,99,85,73,85,99,65],[16,32,127,33,18,4,8],[127,42,42,8,28,28,8],[99,20,8,20,99,0,0],[65,69,99,127,99,69,65],[8,28,28,8,0,62,127]],
- [[8,42,28,127,28,42,8],[65,34,20,8,20,34,65],[73,42,28,127,28,42,73],[8,8,42,107,42,8,8],[65,65,34,28,8,8,8],[65,81,121,93,121,81,65],[8,28,8,8,73,42,28]],
+ [[28,34,85,65,93,85,0],[65,99,85,73,85,99,65],[12,18,32,28,2,36,24],[42,8,42,8,8,28,28],[127,42,42,8,28,28,8],[65,69,99,127,99,69,65],[8,28,42,8,107,8,107]],
+ [[8,42,28,127,28,42,8],[64,97,90,124,42,99,65],[65,65,65,127,73,65,65],[8,8,42,107,42,8,8],[65,81,121,93,121,81,65],[73,42,93,127,93,42,73]],
  [[62,34,34,62,54,62,28],[8,8,28,62,119,62,28],[42,28,42,65,28,8,0],[8,42,42,107,107,65,65],[8,28,54,103,119,62,28],[0,99,119,127,62,28,0],[34,8,73,28,62,127,0]]
 ];
 const paints=[
  ['#68edff','#ffd451','#68ffbf','#ff66b8','#7eeaff','#ffb331','#cdeeff'],
  ['#d6e8ff','#ffbd54','#64ff9f','#ff6f49','#ffda91','#65e9e1','#7aff92'],
- ['#cfa3ff','#ff6ebc','#6cedff','#ff9ddd','#dda5ff','#fff28f','#9effe8'],
- ['#ffab44','#9ae2ff','#d1bbff','#ff6888','#8cffe3','#ff994d','#f1e0ff'],
+ ['#cfa3ff','#ff6ebc','#6cedff','#dda5ff','#ff9ddd','#fff28f','#b690ff'],
+ ['#ffab44','#9ae2ff','#d1bbff','#ff6888','#ff994d','#f1e0ff'],
  ['#b6ff56','#5af8ad','#ff9843','#e2ff5f','#91fe5c','#ffdb4e','#abfcd4']
 ];
 function gearIcon(surface,id,slot,team){
@@ -951,7 +1103,7 @@ function gearIcon(surface,id,slot,team){
 }
 
 // Pongbot occupies the third game slot. The art catalogue skips stock pilots.
-const artIndex=id=>id===GLITTER?2:id;
+const artIndex=id=>id===SPIDER?3:id===GLITTER?2:id;
 
 // Flat striking rail and a stepped trailing edge. In equal-geometry modes the
 // exposed steel under the wing fills the rest of the standard collision box.
@@ -1187,22 +1339,80 @@ function paintGlitter(c,p,solo){
     if(m.phantom){
       block(9,2,6,6,'#201232');block(10,3,4,4,'#d1adff');
       block(11,4,2,1,'#311543');
+      block(9,3+tick%4,5,.5,snow[1]);
       for(let j=0;j<m.phantom;j++)block(9+j*2,7,1,1,snow[1])
     }
-    if(m.string){
-      block(16,1,6,6,'#160c2b');block(17,2,4,4,snow[0]);block(18,3,2,2,ivory);
-      for(let j=0;j<m.string;j++)block(16+j*2,6,1,2,snow[0])
+    if(m.scramble){
+      block(16,1,6,6,'#160c2b');block(17,2,4,4,snow[0]);block(18,1,2,5,ivory);
+      block(18,4,3,1,snow[tick%5])
     }
-    if(m.sleight)for(let i=0;i<m.sleight;i++)for(let j=-2;j<=2;j++)
-      block(24+Math.abs(j)+i*4,4+j,2,1,snow[2]);
+    if(m.spin)rotor(c,27,4,m.spin,p.spinFlash);
     if(m.door){
       block(h-7,1,7,6,'#2b1348');
       for(let j=-2;j<=2;j++)block(h-3-Math.abs(j),4+j,2,1,snow[1]);
-      block(h-1,1,1,6,snow[0])
+      block(h-1,1,1,6,snow[0]);block(h-6+tick%5,1,1,6,'#fff5d870')
     }
     c.restore()
   }
   c.restore()
+}
+// These effects sample the animation clock only. Keep the solid beam and puck
+// center aligned with the simulation even while fragments separate around them.
+function scrambleRay(x,y,h,w,frame){
+  const step=mutedMotion.matches?0:frame;
+  rect(x-w/2,y,w,h,colors.scramble);
+  rect(x-w/4,y,w/2,h,ivory);
+  for(let i=0;i<h-2;i+=4){
+    const n=i*13+step*11;
+    rect(x-w/2,y+i,w,2,snow[n%5]);
+    if(n%3===0)rect(x-3+n%4,y+i,3,1,snow[(n+2)%5]);
+    if(n%7===0){
+      const u=x+(n%2?3:-3);
+      rect(u-1.5,y+i,4,1,snow[1]);rect(u,y+i-1,1,3,ivory)
+    }
+  }
+}
+// Twin openings mark a rail crossing. They never draw a second paddle or puck.
+function glitchGates(y,height){
+  const k=Math.floor(glitchTime*17);
+  for(const d of [-1,1]){
+    const x=120+108*d;
+    rect(x+(d<0?-2:0),y-height/2,2,height,snow[3]);
+    for(let i=0;i<height;i+=2){
+      const n=i*13+k*7,w=1+n%6;
+      rect(x-(d<0?w:0),y-height/2+i,w,1,snow[n%5]);
+      if(n%3===0)rect(x+d*(2+n%4),y-height/2+i,1,1,ivory)
+    }
+  }
+}
+// A short-lived trace keeps the scan lines visible after the brick is collected.
+function phaseSlices(b,c){
+  const dx=b.x-c.x,dy=b.y-c.y;
+  if(Math.abs(dx)>=16||Math.abs(dy)>=16)return 0;
+  const range=Math.hypot(Math.max(0,Math.abs(dx)-8),Math.max(0,Math.abs(dy)-8));
+  if(range>=8)return 0;
+  const strength=1-range/8,k=Math.floor(glitchTime*24);
+  pen.save();pen.globalAlpha=.85*strength;
+  for(let i=0;i<7;i++){
+    const n=k*11+i*7,d=i%2?-1:1;
+    const u=c.x+d*(7+n%4),v=c.y-7+i*2.25;
+    rect(u-(d>0?3:0),v,4+n%3,1,snow[n%5]);
+    rect(c.x-7+(n%12),v,4,.65,snow[(n+1)%5])
+  }
+  pen.restore();return strength
+}
+function phasePuck(b,c){
+  if(!b.mods?.phase||!c)return;
+  const power=phaseSlices(b,c);
+  if(power<.2||mutedMotion.matches||b.trait==='mine'||b.trait==='fireball')return;
+  const k=Math.floor(glitchTime*24);
+  // Leave the heart and its team rim readable. Shear only the outer rows.
+  for(let j=0;j<4;j++){
+    const n=k*7+13*j,d=j%2?1:-1;
+    const x=b.x+d*Math.round((2+n%4)*power),y=b.y+j-3+(j>=2?2:0);
+    rect(x-2,y,5,1,teams[b.owner]);
+    rect(x-1,y,3,1,snow[n%5])
+  }
 }
 function glitterPuck(b,x,y){
   const m=b.mods||{},k=Math.floor(glitchTime*9);
@@ -1210,15 +1420,137 @@ function glitterPuck(b,x,y){
     const j=(b.ptr+18-i*2)%20;
     rect(b.trail[j]+(i*7+k)%5-2,b.trail[j+1]+(i+k)%3-1,i%2?1:2,1,snow[(i+k)%5])
   }
+  if(b.spin&&Math.abs(b.spin)>.004)for(let i=2;i<=8;i+=2){
+    const j=(b.ptr+20-i*2)%20;
+    rect(b.trail[j]+Math.sign(b.spin)*(3+(k+i)%4)-1,b.trail[j+1],2+i%3,1,snow[(i+k)%5])
+  }
   if(b.guided)for(let i=1;i<10;i++){
     const j=(b.ptr+20-i*2)%20;
-    rect(b.trail[j]-.5,b.trail[j+1],1,1,snow[0])
+    const pulse=(i+k)%4===0;
+    rect(b.trail[j]-(pulse?1.5:.5),b.trail[j+1],pulse?3:1,1,pulse?ivory:snow[0])
   }
   for(const d of [-1,1]){
     if(m.trap){rect(x+5*d-.5,y-2,1,4,snow[1]);rect(x+5*d-1,y-2*d,2,1,ivory)}
-    if(m.scramble)for(let i=0;i<3;i++)
-      rect(x+d*(3+i)-.5,y+d*(4+(i+k)%2),1.5,1,b.scrambled?ivory:snow[(i+k)%5]);
-    if(m.soft)rect(x-2,y+5*d-.5,4,1,snow[2])
+    if(m.string){
+      const back=b.vy>0?-1:1;
+      rect(x+3*d-.5,y+back*4-1,1,2,snow[0]);
+      rect(x+3*d-1,y+back*5,2,1,ivory)
+    }
+    if(m.phase){
+      rect(x-2+d*(k%3-1),y+5*d-.5,4,1,snow[3]);
+      rect(x-1+d*(k%3-1),y+5*d-.5,2,1,snow[1])
+    }
+  }
+}
+
+// Both team colors use the same silhouette. The material pass cuts holes last.
+function paintSpider(c,p){
+  const m=p.mods||{},w=p.width,h=w/2,team=teams[p.side],dark='#120e28';
+  const fill=(x,y,a,b,color)=>{c.fillStyle=color;c.fillRect(x,y,a,b)};
+  c.save();if(!p.side){c.translate(0,H*4);c.scale(1,-1)}
+  c.scale(4,4);
+  fill(0,0,w,H,dark);
+  for(let i=0;i<w;i++){
+    const d=spiderDepth(w,i),u=Math.floor(Math.abs(i+.5-h))%10;
+    if(p.spider)c.clearRect(i,d,1,H-d);
+    else fill(i,d,1,H-d,u%3?'#302a4f':'#55476e');
+    fill(i,1,1,d-3,u===0?dark:u<4?'#744298':'#402461');
+    fill(i,d-3,1,1,u<4?'#de99ff':'#9078bf');
+    fill(i,d-2,1,1,u<5?ivory:team)
+  }
+  fill(0,0,w,1,team);fill(1,1,w-2,1,p.side?'#1a88b6':'#bb2549');
+  fill(h-8,2,16,7,dark);fill(h-6,3,12,6,'#40215c');
+  for(const d of [-1,1]){
+    c.save();c.translate(h,0);c.scale(d,1);
+    fill(1,5,5,2,'#ff9027');fill(3,4,3,1,gold);fill(2,5,2,1,ivory);
+    fill(2,8,2,2,ivory);fill(2,10,1,1,ivory);
+    if(m.sticky){
+      fill(8,2,5,3,dark);fill(9,3,3,1,gold);
+      for(let i=0;i<m.sticky;i++)fill(9+i*2,4,1,2,ivory)
+    }
+    if(m.line){
+      fill(18,2,6,3,dark);
+      for(let i=0;i<m.line;i++)fill(19+2*i,2,1,3,'#77f3f5');
+      fill(19,3,4,1,ivory)
+    }
+    if(m.silk){
+      fill(28,2,6,3,dark);fill(29,3,4,1,'#eba2ff');
+      for(let i=0;i<m.silk;i++)fill(30+2*i,2,1,3,ivory)
+    }
+    c.restore()
+  }
+  if(m.trip){fill(h-2,1,4,3,dark);fill(h-1,1,2,4,'#ff4884');fill(h-1,1,2,1,ivory)}
+  c.restore()
+}
+// The previous workshop spider was ten pixels across. Keep the rail sprite at five.
+function railSpider(x,y,t){
+  const step=Math.floor(t*9)%2;
+  for(const d of [-1,1])for(let i=0;i<4;i++)
+    rect(x+d*(1.6+(i+step)%2*.55)-.35,y-2+i*1.1,.7,.85,'#9eedff');
+  rect(x-1.5,y-2,3,4,'#7036ac');rect(x-1,y-2,2,2,'#db9bff');
+  rect(x-1,y+.35,.8,.8,ivory);rect(x+.25,y+.35,.8,.8,ivory)
+}
+function spiderPuck(b,x,y){
+  if(b.mods?.latch)for(const d of [-1,1]){
+    rect(x+d*5-.5,y-2,1,4,gold);rect(x+d*4-.5,y-2,1,1,ivory)
+  }
+  if(b.mods?.web)for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    rect(x+5*Math.cos(a)-.5,y+5*Math.sin(a)-.5,1,1,'#f6ceff')
+  }
+}
+function silkAim(x,y,angle,length,c,preview=false){
+  const dx=Math.sin(angle*DEG),dy=-Math.cos(angle*DEG);
+  for(let i=8;i<=length;i+=5){
+    const u=x+dx*i,v=y+dy*i;
+    if(!preview&&(u<12||u>228||v<63))break;
+    rect(u-1,v-1,2,2,c)
+  }
+}
+function silkGap(x,y,width){
+  rect(x,y,width,1,ivory);
+  for(let i=0;i<width;i++)rect(x+i,y+1+Math.round(Math.min(i,width-i)*.3),1,1,'#ccaaff')
+}
+function spiderCourt(g,t){
+  const [foe,p]=g.pads,m=p.mods;
+  if(p.trip){
+    const x=p.trip.x;
+    for(let y=65;y<367;y+=6)rect(x-.5,y,1,2,'#ff6995');
+    rect(x-4,365,8,2,'#ff6995');rect(x-4,365,p.trip.ticks/45,1,ivory)
+  }
+  if(m.line){
+    const side=p.slope>0?1:-1,edge=120+108*side;
+    const remain=120*(13-3*m.line)-p.lineTicks;
+    const y=lineHeight(p,edge),reach=clamp(1-remain/LINE_WALK,0,1);
+    if(reach>0){
+      for(let i=0;i<216*reach;i++){
+        const x=edge-i*side,v=Math.round(lineHeight(p,x));
+        rect(x,v,1,1,p.webLine?ivory:'#8e67c6');
+        rect(x,v+Math.round(2*Math.sin(i*Math.PI/12)),1,.8,'#b591df')
+      }
+    }
+    railSpider(edge+side*4,y+Math.max(0,remain-LINE_WALK)/(120*(13-3*m.line)-LINE_WALK)*(350-y),t)
+  }
+  if(p.silk)silkGap(p.x+p.silk.left,p.y-6,p.silk.width);
+  if(foe.webTicks){
+    for(const {off,len} of foe.strips){
+      const start=foe.x+off-len/2;
+      for(let i=0;i<len;i++){
+        const j=i%14,v=Math.min(j,14-j);
+        rect(start+i,foe.y-4+v,1,1,ivory);rect(start+i,foe.y+4-v,1,1,'#d3a8ff')
+      }
+    }
+  }
+  for(const b of g.balls)if(b.stopped){
+    const grip=p.grip===b;
+    const angle=grip?stickyAim(p,b):latchAim(b,foe);
+    silkAim(b.x,b.y,angle,grip?54:72,grip?gold:ivory);
+    if(!grip){
+      const x=b.x<120?9:231;
+      rect(Math.min(x,b.x),b.y,7,1,ivory);railSpider(x,b.y,t)
+    }
+    const left=b.wait/(grip?120*m.sticky:LATCH_WAIT);
+    rect(b.x-6,b.y-8,12,1,'#32234d');rect(b.x-6,b.y-8,12*left,1,gold)
   }
 }
 
@@ -1384,8 +1716,11 @@ function paddleBody(p,x,y,pilot,showcase=false){
   const W=p.width,H=p.rows,N=W*H,HALF=W/2;
   const s=p.side,col=teams[s],mask=p.shape;
   const c=panels[s].getContext('2d');
-  c.clearRect(0,0,W*4,H*4);
+  // Reused after Grow and rear plating. Clear the margin too so fractional
+  // phone scales cannot sample a stale row outside the current footprint.
+  c.clearRect(0,0,c.canvas.width,c.canvas.height);
   if(pilot===0)paintWing(c,p,showcase||!!mask);else if(pilot===BOILER)paintBoiler(c,p);
+  else if(pilot===SPIDER)paintSpider(c,p);
   else if(pilot===GLITTER)paintGlitter(c,p,showcase||!!mask);
   else c.drawImage(skins[s],0,0,W*4,H*4);
   if(p.shield||p.hit){
@@ -1397,7 +1732,7 @@ function paddleBody(p,x,y,pilot,showcase=false){
     for(let i=0;i<N;i++){
       const a=i%W,b=i/W|0,u=a*4,v=b*4;
       if(!p.cells[i]){
-        if(!mask||mask[i])c.clearRect(u,v,4,4);
+        c.clearRect(u,v,4,4);
         continue
       }
       const l=a&&!p.cells[i-1]&&(!mask||mask[i-1]),r=a<W-1&&!p.cells[i+1]&&(!mask||mask[i+1]),
@@ -1427,17 +1762,27 @@ function paddleBody(p,x,y,pilot,showcase=false){
   const top=y+(s?-6:6-H);
   if(p.mods?.door&&p.y===y){
     pen.save();pen.beginPath();pen.rect(12,0,216,432);pen.clip();
-    if(x-HALF<12||x+HALF>228)
-      pen.drawImage(panels[s],0,0,W*4,H*4,x-HALF+(x<120?LANE:-LANE),top,W,H);
-    pen.drawImage(panels[s],0,0,W*4,H*4,x-HALF,top,W,H);
-    pen.restore()
-  }else pen.drawImage(panels[s],0,0,W*4,H*4,x-HALF,top,W,H);
+    if(x-HALF<12||x+HALF>228)stampPad(p,x+(x<120?LANE:-LANE),top);
+    stampPad(p,x,top);pen.restore()
+  }else stampPad(p,x,top)
+}
+// Never composite a severed column, even at the last row of the sprite.
+function stampPad(p,x,y){
+  const panel=panels[p.side],h=p.rows;
+  if(p.count===p.capacity||!p.strips){
+    pen.drawImage(panel,0,0,p.width*4,h*4,x-p.width/2,y,p.width,h);
+    return
+  }
+  for(const {off,len} of p.strips){
+    const left=off-len/2;
+    pen.drawImage(panel,(p.width/2+left)*4,0,len*4,h*4,x+left,y,len,h)
+  }
 }
 function drawPad(p,pilot,showcase=false){
   const s=p.side,col=teams[s],x=Math.round(p.x*3)/3,y=p.y,armed=p.held;
   paddleBody(p,x,y,pilot,showcase);
   let rail=s?389:43,gun=muzzle(p);
-  const loaded=armed&&p.charge>=1-EPS,accent=armed?weaponTint(p):col;
+  const loaded=armed&&p.charge>=1-EPS,accent=armed?weaponTint(p):p.mods?.scramble?colors.scramble:col;
   if(p.shield>0){
     let sx=clamp(gun,25,215);
     rect(sx-12,rail+(s?1:-2.5),24*Math.min(1,p.shield/3.5),1.5,gold)
@@ -1469,6 +1814,9 @@ function drawBeams(g){
   for(let f of g.beams){
     const x=f.x-f.w/2,y=f.side?52:64,h=316;
     let color=f.kind==='drill'?'#ff6528':colors[f.kind]||teams[f.side];
+    if(f.kind==='scramble'){
+      scrambleRay(f.x,y,h,f.w,f.life);continue
+    }
     if(f.kind==='pulse'){
       // A short train of pink dashes stops at the target face.
       for(let k=0;k<304;k+=14){
@@ -1496,7 +1844,7 @@ function drawBeams(g){
   }
   pen.restore()
 }
-function puck(b,pilot,time){
+function puck(b,pilot,time,crossing){
   const hot=b.trait==='fireball',c=hot?colors.fireball:b.trait==='mine'?'#ff5234':b.swirl?'#ffed5e':teams[b.owner]||ivory;
   for(let i=9;i>=1;i-=2){
     let j=(b.ptr+20-i*2)%20;
@@ -1505,6 +1853,7 @@ function puck(b,pilot,time){
   pen.globalAlpha=1;glow(b.x,b.y,12,c,.23);
   let x=Math.round(b.x*3)/3,y=Math.round(b.y*3)/3;
   puckModules(b,x,y,time);
+  if(pilot===SPIDER&&b.owner>=0)spiderPuck(b,x,y);
   if(pilot===GLITTER&&b.owner>=0)glitterPuck(b,x,y);
   if(b.big){pen.save();pen.translate(x,y);pen.scale(2,2);pen.translate(-x,-y)}
   if(b.mods?.weight){
@@ -1537,6 +1886,10 @@ function puck(b,pilot,time){
     if(pilot===BOILER&&b.owner>=0){
       for(let i=-1;i<=1;i++)rect(x+i*1.75-.5,y-1.75,1,3.5,b.owner?'#0a2448':'#561b2c')
     }
+    if(pilot===SPIDER&&b.owner>=0){
+      rect(x-2.5,y-1.5,5,3,'#401b55');rect(x-1.5,y-2.5,3,5,'#401b55');
+      rect(x-1.75,y-.5,1.25,1.25,gold);rect(x+.5,y-.5,1.25,1.25,gold)
+    }
     if(pilot===GLITTER&&b.owner>=0){
       rect(x-2.5,y-2.5,5,5,'#201038');
       rect(x-2.5,y-1,5,2,snow[0]);rect(x+.5,y-2,1,4,snow[2]);rect(x,y,2,1,ivory)
@@ -1550,14 +1903,30 @@ function puck(b,pilot,time){
       rect(x+6*Math.cos(a)-1,y+6*Math.sin(a)-1,2,2,colors.swerve)
     }
   }
-  if(b.big)pen.restore()
+  if(b.big)pen.restore();
+  phasePuck(b,crossing)
 }
 function drawFx(){
   for(let f of fx){
-    if(f.kind==='retract')continue;
+    if(f.kind==='retract'||f.kind==='phase')continue;
     let a=f.left/f.d;
     pen.globalAlpha=a;
-    if(f.kind==='blast'){
+    if(f.kind==='portal'){
+      glitchGates(f.y,10+20*a)
+    }else if(f.kind==='beam'){
+      // The real ray lasts only a few physics ticks. Its wake breaks into pixels.
+      const k=Math.floor((f.d-f.left)*45);
+      for(let i=0;i<44;i++){
+        const n=i*23+k*13,x=f.x+(n%2?1:-1)*(1+Math.floor((1-a)*(n%12)));
+        const y=68+(i*7+k*(f.side?-3:3)+304)%304;
+        rect(x,y,1+n%3,1+n%4,snow[n%5])
+      }
+    }else if(f.kind==='phantom'){
+      for(let i=0;i<20;i++){
+        const d=(i%2?1:-1)*(1-a);
+        rect(f.x+d*(i*2),f.y+Math.round((i%5-2)*4*d),2+i%4,1,snow[i%5])
+      }
+    }else if(f.kind==='blast'){
       const radius=BLAST*(1-a);
       pen.globalAlpha=.4;circle(f.x,f.y,BLAST,f.color,1);
       pen.globalAlpha=1;glow(f.x,f.y,radius+1,f.color,.48);
@@ -1600,6 +1969,8 @@ function draw(g,state,ready,now){
     for(let f of fx)if(f.kind==='retract')box(f,g.clock,1-f.left/f.d);
     for(let c of g.boxes)box(c,g.clock);
     const ghost=g.pads[1];
+    if(ghost.mods?.door&&(ghost.x-ghost.width/2<12||ghost.x+ghost.width/2>228))
+      glitchGates(ghost.y,18);
     if(ghost.ghost){
       pen.save();pen.beginPath();pen.rect(12,0,216,432);pen.clip();
       pen.globalAlpha=.45;
@@ -1608,12 +1979,21 @@ function draw(g,state,ready,now){
         if(x>228||x+ghost.width<12)continue;
         rect(x,216,ghost.width,1.5,teams[1]);
         rect(x,218,ghost.width,4,'#8464ea');
-        for(let dx=1;dx<ghost.width;dx+=5)rect(x+dx,219,3,1,snow[dx%3])
+        const k=Math.floor(glitchTime*12);
+        for(let dx=1;dx<ghost.width;dx+=5){
+          const n=dx*7+k;
+          rect(x+dx,218+n%4,3,1,snow[n%3]);
+          if(n%4===0)rect(x+dx-1,222,4,1,snow[3])
+        }
       }
       pen.restore()
     }
+    if(g.spider)spiderCourt(g,glitchTime);
     drawBeams(g);drawFx();
-    for(let b of g.balls)puck(b,b.owner<0?null:pilotFor(g,b.owner),g.clock);
+    for(let b of g.balls){
+      const crossing=b.mods?.phase&&fx.find(f=>f.kind==='phase'&&f.id===b.id);
+      puck(b,b.owner<0?null:pilotFor(g,b.owner),g.clock,crossing)
+    }
     if(g.phase==='serve'||ready>0){
       if(g.online&&g.round===1&&g.phase==='serve'&&!ready){
         const count=Math.ceil(g.timer-EPS);
@@ -1630,7 +2010,7 @@ function draw(g,state,ready,now){
   }
 }
 
-// Shared codex and workshop, 30 December 2026. Jett, Boiler and Glitter are live. Other
+// Shared codex and workshop, 30 December 2026. Jett, Boiler, Glitter and Spider are live. Other
 // pilots use Jett’s slot budgets as proposals and never enter the match roster.
 // A route lists ranks in shop order, first four paddle, last three puck.
 const builds=[
@@ -1665,35 +2045,34 @@ const builds=[
    ['Wrecking Ball','A center return doubles puck diameter until the next paddle return. Dead Weight makes a wider dent with a big puck.'],
    ['Green Magnet','Bend toward a nearby Repair, Guard or Grow brick. Green pickups help preserve mass.']]},
  {name:'Glitter',style:'Deception',accent:'#ff68c9',
-  plan:'Reverse before contact to feint, then move to steer the latest return. Catch the center to shift damage or use an edge to buy time.',
+  plan:'Swipe to send a weaving return. Steer it toward a rail or fire Scrambler before it lands.',
   routes:[
-   ['Puppeteer','1003001','Use an edge return to slow the shot. Guide that puck around bricks while Phantom covers the next incoming shot.'],
-   ['Vanishing act','0110110','Wrap your paddle, reverse for a sharper angle and aim for center to scramble damaged metal. Watch for a surprise bank.']],
-  growth:'Puppeteer costs 240. Add Side Door after the first win, then Scrambler and Trap Door. Vanishing act costs 210. Add Phantom and Marionette, then increase steering twice.',
-  counter:'Block center returns with Guard. Hit wide to force a choice between steering the current puck and saving the next one.',
+   ['Puppeteer','1010201','Guide a weaving shot through every brick with Marionette. Phantom covers another incoming puck. Collect each brick along the way.'],
+   ['Vanishing act','0101010','Slide around a rail to line up your Scrambler. Aim the puck wide to set up a Trap Door exit.']],
+  growth:'Puppeteer costs 230. Add Scrambler and another Glitch Spin, then Marionette III and Trap Door. Vanishing Act costs 170. Buy Trap Door twice and Glitch Spin, then Phantom and Marionette.',
+  counter:'Guard blocks Scrambler. Hit wide to force a choice between steering the current puck and saving the next one.',
   parts:[
    ['Phantom','A ghost follows you at midcourt after 12 / 10 / 8 seconds. It returns one incoming puck, then recharges. Lasers pass through.'],
    ['Side Door','Slide through either rail to wrap around the court. Both ends share the same damage.'],
-   ['Sleight','Reverse within 150 ms before contact to add 12 / 24 degrees toward the new direction.'],
-   ['Marionette','Move to steer the puck you just returned. Each rank pulls harder. Control ends on contact or transfers to your next return.'],
-   ['Scrambler','Hit within eight pixels of center to rearrange enemy damage on impact. Metal count stays the same. Guard blocks it.'],
-   ['Trap Door','Each wall hit has a 25% chance to exit the opposite rail instead of bouncing.'],
-   ['Soft Touch','The outer fifth on either side slows your return by 15 / 25% until the next paddle hit.']]},
+   ['Glitch Spin','Swipe just before contact to make the puck weave. It bends toward your swipe first. Rank II increases the bend.'],
+   ['Scrambler','Replaces your laser. A hit cuts two columns at full charge or one early, then shuffles enemy damage. Guard blocks it. Full charge fires queued weapons first.'],
+   ['Marionette','Move to steer your last return. Glitch Spin weaves around your aim. Higher ranks pull harder. A bounce or a new return ends control.'],
+   ['Trap Door','Each wall hit has a 25 / 33 / 50% chance to exit the opposite rail instead of bouncing.'],
+   ['Phase','Collect every brick you cross without bouncing. Marionette keeps steering through them.']]},
  {name:'Spider',style:'Control',accent:'#c9acff',
-  plan:'Catch one puck, drag it into a new lane and tap Fire to release. Delay a return until another puck arrives, then send them to opposite corners.',
+  plan:'Mark a lane, catch a puck and aim through the trap. A tiny rail spider can send an incoming puck back while you hold another.',
   routes:[
-   ['Crosscourt','1110110','Catch, pull sideways for power and release off a wall. The first bank sticks briefly while the next puck races ahead.'],
-   ['Tripwire','1101001','Fire before the catch to mark a lane. Aim the held puck across it, then release before the trap expires.']],
-  growth:'From Crosscourt, add Trip Laser and then Tether. Fire before the catch. Hold one puck while another sticks to a wall, then release across the marked lane. A gap covered by Silk can buy one extra beat.',
-  counter:'Attack the catch point to free the puck early. Keep a second puck moving. Spider can hold only one and cannot fire a laser until release.',
+   ['Ambush','100111','Set Trip Laser first. Aim a Sticky release through it, then let a wall spider redirect your bank. Web Puck slows the defender.'],
+   ['Safety Net','111001','Silk guards a gap while Web Line blocks a return. Catch the next puck and aim at the slowed paddle.']],
+  growth:'Ambush costs 230. Add Web Line and Silk, then another Web Puck. Safety Net costs 220. Add Wall Latch, Trip Laser and a second Web Line rank.',
+  counter:'Send two pucks close together. Sticky holds one. Silk and Web Line each stop one. Move when the wall spider launches.',
   parts:[
-   ['Sticky','Catch on the center 12 columns for up to 0.6 / 1 / 1.4 s. Drag to aim up to 45°. Tap Fire to release or wait. Outer hits bounce.'],
-   ['Reel','The outer 6 / 10 / 14 columns steer a return 12° inward. While holding, the same winch also recenters the grip away from a gap.'],
-   ['Silk','Every third return stretches a thread across the widest hole up to 10 / 16 columns. It catches once and snaps. A beam cuts it.'],
-   ['Trip Laser','A charged shot marks a lane for 0.8 s. Crossing it triggers a 12-column beam. Staying clear wastes the shot.'],
-   ['Drawstring','Gain 8 / 16 / 24 px/s per 12 pixels dragged during a catch or last 150 ms before a normal return. Cap at three lengths.'],
-   ['Wall Latch','Stick to the first side wall for 0.2 / 0.4 s before rebounding. The next wall behaves normally.'],
-   ['Tether','The first brick hit leaves a silk anchor. On the way back, one gentle bend toward that point pulls the puck into a predictable lane.']]},
+   ['Sticky','Catch one return for up to 1 / 2 seconds. Drag to aim and tap Fire to release early. Other pucks bounce normally.'],
+   ['Web Line','A rail spider spins a diagonal wall every 10 / 7 seconds. It sends one enemy puck back and breaks.'],
+   ['Silk','Bridge your widest gap for one save. Spin a new strand after 6 / 3 seconds.'],
+   ['Trip Laser','Fire marks a lane for 3 seconds. Any puck crossing it fires the laser. Full charge fires queued weapons first.'],
+   ['Wall Latch','On the first bank of your return, a wall spider catches the puck, aims at the opponent and launches it.'],
+   ['Web Puck','Halve the opponent’s movement speed for 1 / 2 seconds on impact. Guard blocks the web.']]},
  {name:'Gleek',style:'Corrosion',accent:'#b2f44d',
   plan:'A tip return coats four columns. Each loses one row every 0.4 s for three ticks. Hit the scar again. Choose between a broad spill and burning through one lane.',
   routes:[
@@ -1718,43 +2097,27 @@ function conceptHull(id,team,ranks){
   c.scale(4,4);c.translate(40,0);
   const dark='#080e21',rim=teams[team],light=team?'#aff8ff':'#ffc6c4';
   const base=team?'#085896':'#b71a38',mid=team?'#0e8bc9':'#e93251';
-  const colors=paints[id],steel='#99adc7',brass='#f79842',bone='#ffebbb';
+  const colors=paints[id],steel='#99adc7';
   const fill=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};
   const pip=(x,y,k)=>{fill(x-.5,y-1,1,2,k);fill(x-1,y-.5,2,1,k)};
   for(const d of [-1,1]){
     c.save();c.scale(d,1);
     for(let x=0;x<40;x++){
-      const h=id===3?(x<8?12:x%10<5?10-x%10:6):x<8?8:x<15?11:x<18?5:x<31?12:x<34?5:9;
+      const h=x<8?8:x<15?11:x<18?5:x<31?12:x<34?5:9;
       fill(x,0,1,h,dark);fill(x,1,1,h-2,steel);
       fill(x,1,1,h-3,base);fill(x,1,1,Math.min(h-3,3),mid);
     }
-    if(id===3){
-      for(let j=0;j<3;j++){
-        const x=10+j*10;
-        fill(x,1,1,7,dark);fill(x+1,2,3,1,bone);fill(x+1,4,1,4,'#b99eef')
-      }
-      for(const x of [10,20,30]){
-        fill(x+3,1,6,.5,light);fill(x+3,2,1,4,mid);fill(x+2,6,1,2,bone)
-      }
-      fill(0,1,7,7,'#1c1935');pip(2,5,'#ff7757');pip(5,3,bone);
-      fill(2,7,1,3,'#ede1ff');fill(3,7,1,2,steel)
-    }else{
-      for(const x of [8,18,34]){
-        fill(x,1,1,7,dark);fill(x+1,2,1,4,light)
-      }
-      fill(20,2,10,7,dark);fill(21,3,8,5,'#347352');fill(21,5,8,3,'#84d948');
-      pip(23,5,'#e6ff95');fill(22,7,5,.5,'#d4ff6d');fill(28,3,1,3,'#b5fa7c');fill(27,6,1,1,'#f4ff9a');
-      fill(0,2,5,4,dark);fill(2,3,2,2,'#cefe4d')
+    for(const x of [8,18,34]){
+      fill(x,1,1,7,dark);fill(x+1,2,1,4,light)
     }
+    fill(20,2,10,7,dark);fill(21,3,8,5,'#347352');fill(21,5,8,3,'#84d948');
+    pip(23,5,'#e6ff95');fill(22,7,5,.5,'#d4ff6d');fill(28,3,1,3,'#b5fa7c');fill(27,6,1,1,'#f4ff9a');
+    fill(0,2,5,4,dark);fill(2,3,2,2,'#cefe4d')
     // Rank marks live on the hardware. Puck effects only use equipped state.
     for(let slot=0;slot<3;slot++)if(ranks[slot]){
       const x=[34,21,9][slot],y=2,k=colors[slot];
       fill(x-1,y,6,3.5,dark);
-      if(id===3){
-        for(let j=0;j<ranks[slot];j++){fill(x+j*1.5,y+.5,1,2.5,k);fill(x+j*1.5-.5,y+2.5,1,.5,bone)}
-      }else{
-        fill(x,y+.5,1.5*ranks[slot],2.5,k);fill(x,y+1,1,1,'#fff')
-      }
+      fill(x,y+.5,1.5*ranks[slot],2.5,k);fill(x,y+1,1,1,'#fff')
     }
     c.restore()
   }
@@ -1763,6 +2126,69 @@ function conceptHull(id,team,ranks){
     fill(-4,1,8,3,dark);fill(-3,1.5,6,2,colors[3]);fill(-2,2,4,.75,'#fff')
   }
   return s
+}
+// Scripted rally using the same six equipment sprites as the match.
+function spiderPreview(p,b,t,damage){
+  const {sticky,line,silk,trip,latch,web}=p.mods;
+  const team=p.side,enemy=teams[1-team],k=paints[3],s=t%5.4;
+  const ramp=(start,end)=>clamp((s-start)/(end-start),0,1);
+  const release=sticky?1:0,hit=release+(latch?1.8:1),bank=hit+.47;
+  const x=sticky?48+6*ramp(.1,.95):54,gap=x-16;
+  pen.save();if(!team){pen.translate(0,92);pen.scale(1,-1)}
+  paddleBody(p,x,46,SPIDER);pen.restore();
+  if(damage&&silk&&s<4.65)silkGap(gap-5,40,10);
+  const elapsed=s-hit;
+  const target=64+14*Math.cos(.6+2*(elapsed-(web ? .5*clamp(elapsed,0,1):0)));
+  rect(target-23,2,46,5,'#22334b');rect(target-22,3,44,2,enemy);
+  rect(target-23,6,46,1,enemy);
+  if(web&&elapsed>=0&&elapsed<1)for(let i=-21;i<=21;i++){
+    const j=(i+21)%10;
+    rect(target+i,2+Math.min(j,10-j),1,1,ivory);
+    rect(target+i,7-Math.min(j,10-j),1,.8,k[5])
+  }
+  if(trip){
+    const crossing=release+(latch?.09:.3);
+    if(s<crossing)for(let y=8;y<40;y+=3)rect(60,y,.7,1.4,k[3]);
+    else if(s<crossing+.16){rect(58,6,4,34,k[3]);rect(59,6,2,34,ivory)}
+  }
+  if(line){
+    const y=13+12*ramp(0,hit)-12*ramp(4,5.4),reach=ramp(.1,hit);
+    if(s<bank)for(let i=0;i<99*reach;i++){
+      const row=Math.round(y+(16-y)*i/98);
+      rect(7+i,row,1,.8,k[2]);
+      rect(7+i,row+Math.round(2*Math.sin(i*Math.PI/10)),1,.6,k[1])
+    }
+    railSpider(5,y,t)
+  }
+  let u=x,v=36,own=s<hit;
+  if(s<release){
+    for(let i=0;i<5;i++)rect(x+(2+3*i)*ramp(.1,.95),31-3*i,1,1,k[0]);
+    for(const d of [-1,1])rect(x+d*5,35,1,5,k[0])
+  }else if(latch&&s<hit){
+    const out=ramp(release,release+.75),back=ramp(release+1.2,hit);
+    u=54+48*out-28*back;v=36-13*out-12*back;
+    railSpider(109,23,t);
+    if(out===1&&!back){
+      rect(105,23,4,1,ivory);
+      for(let i=1;i<6;i++)rect(102+i*(target-102)/6,23-i*2,1,1,gold)
+    }
+  }else if(s<hit){
+    const travel=ramp(release,hit);u=54+20*travel;v=36-25*travel
+  }else if(line&&s<bank){
+    const travel=ramp(hit,bank);u=74-12*travel;v=11+5*travel
+  }else if(line&&s<bank+.4){
+    const travel=ramp(bank,bank+.4);u=62-13*travel;v=16-5*travel;own=true
+  }else if(s<4.65){
+    const travel=ramp(line?bank+.4:hit,4.65),start=line?49:74;
+    u=start+((damage?gap:x)-start)*travel;v=11+25*travel
+  }else{
+    const travel=ramp(4.65,5.4);
+    if(damage&&!silk){u=38;v=36+27*travel}
+    else{u=damage?38+16*travel:x;v=36-25*travel;own=true}
+  }
+  b.owner=own?team:1-team;b.x=u;b.y=v;b.speed=140;b.vx=0;b.vy=own?-140:140;
+  for(let i=0;i<20;i+=2){b.trail[i]=u;b.trail[i+1]=v}
+  puck(b,own?SPIDER:PONGBOT,t)
 }
 function conceptScene(id,team,r,t,hull,damage){
   const k=paints[id],edge=teams[team],x=56+5*Math.sin(t*2.4),y=39;
@@ -1773,33 +2199,28 @@ function conceptScene(id,team,r,t,hull,damage){
   stamp(x,y);
   if(damage){
     rect(x-19,y,6,13,'#050c19');rect(x-20,y,1,8,'#ff9030');
-    if(id===3&&r[2])rect(x-19,y,6,.6,k[2])
   }
   if(r[3]){
     const h=18*(t*1.4%1);
-    if(id===3)for(let i=0;i<6;i++)rect(x,y-i*3-2,.65,1.5,k[3]);
-    if(id===4)for(let i=-2;i<=2;i++)rect(x+i*h*.4,y-h-3,1.25,3,k[3])
+    for(let i=-2;i<=2;i++)rect(x+i*h*.4,y-h-3,1.25,3,k[3])
   }
   if(r[4]){
-    if(id===3)for(let j=-1;j<=1;j+=2)for(let i=0;i<9;i++)rect(u+j*(2+i*.4),v+i+3,.8,1,k[4]);
-    if(id===4)for(let i=0;i<5;i++)rect(u-i*3-5,v+Math.round(Math.sin(i+t*3)*2),1.7,1.7,k[4])
+    for(let i=0;i<5;i++)rect(u-i*3-5,v+Math.round(Math.sin(i+t*3)*2),1.7,1.7,k[4])
   }
   if(r[5]){
-    if(id===3){rect(u-7,v-3,1,6,k[5]);rect(u-6,v,2,.6,k[5])}
-    if(id===4)for(const j of [-1,1])for(let i=0;i<3;i++)rect(u+i*1.6,v+j*(4+i%2),1,1,k[5])
+    for(const j of [-1,1])for(let i=0;i<3;i++)rect(u+i*1.6,v+j*(4+i%2),1,1,k[5])
   }
   if(r[6]){
-    if(id===3)for(let i=0;i<18;i++)rect(u+i*.9,v-i*.52,.9,.6,k[6]);
-    if(id===4)for(let i=0;i<3;i++)circle(u+5+i*2,v+3-i*2,1,k[6],.6)
+    for(let i=0;i<3;i++)circle(u+5+i*2,v+3-i*2,1,k[6],.6)
   }
   rect(u-4,v-2.5,8,5,edge);rect(u-2.5,v-4,5,8,edge);rect(u-3.5,v-3.5,7,7,edge);
   rect(u-3,v-2,6,4,ivory);rect(u-2,v-3,4,6,ivory);
   const ink=team?'#112548':'#62132d';
   for(let i=-2;i<=2;i++)rect(u+i-.5,v-i-.5,1.25,1.25,ink);
-  if(id===3)rect(u-2.5,v-.5,5,1,ink);
-  if(id===4)rect(u-1.5,v-1.5,3,3,'#499828')
+  rect(u-1.5,v-1.5,3,3,'#499828')
 }
 
+const phaseDemo={x:56,y:17,type:'pulse'};
 const b={owner:1,ptr:0,trail:new Float32Array(20)},controls=$('controls');
 let levels={},paused=mutedMotion.matches,damage=false,seconds=.21,prev=0;
 let catalogue=gear,id=0,team=1,p,hull,ranks,buttons=[];
@@ -1808,16 +2229,16 @@ function make(tag,label,parent){
  const el=document.createElement(tag);el.textContent=label;parent.append(el);return el
 }
 function loadPilot(index){
- id=index;catalogue=id===2?glitterGear:id===BOILER?boilerGear:gear;
+ id=index;catalogue=id===3?spiderGear:id===2?glitterGear:id===BOILER?boilerGear:gear;
  const spec=builds[id];
  document.documentElement.style.setProperty('--aqua',spec.accent);
  Array.from($('pilots').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===id));
  $('pilot').textContent=spec.name.toUpperCase();$('style').textContent=spec.style;
- $('status').textContent=id>2?'Concept preview':'Playable · New Run / '+spec.name;
+ $('status').textContent=id>3?'Concept preview':'Playable · New Run / '+spec.name;
  $('plan').textContent=spec.plan;$('counter').textContent=spec.counter;$('growth').textContent=spec.growth;
  $('speedbar').hidden=!!id;
  $('guide').replaceChildren();$('routes').replaceChildren();controls.replaceChildren();
- $('rules').textContent=id>2?'Proposed solo rules. The motion shows equipment, not a simulated match. Choose any part first. Fire spends queued weapons before a replacement laser. Ranks increase power while puck art stays fixed.':'Build 15 uses these effects in the selected solo run. The workshop uses scripted motion and the game renderer. Change ranks freely without spending coins.';
+ $('rules').textContent=id>3?'Proposed solo rules. The motion shows equipment, not a simulated match. Choose any part first. Fire spends queued weapons before a replacement laser. Ranks increase power while puck art stays fixed.':'Build 19 uses these effects in the selected solo run. The workshop uses scripted motion and the game renderer. Change ranks freely without spending coins.';
  buttons=spec.parts.map(([name,info],i)=>{
    if(i===0||i===4){
      const h=make('h2',i?'Puck':'Paddle',controls);
@@ -1841,8 +2262,8 @@ function loadPilot(index){
  damage=false;$('cut').textContent='Damage';$('full').click()
 }
 function setMaterial(){
- p=paddle(team);p.mods=b.mods=levels;resetMaterial(p,id===0,id===2);b.owner=team;b.big=!!levels.wreck;
- if(damage){cut(p,104,5);divot(p,144)}
+ p=paddle(team);p.mods=b.mods=levels;resetMaterial(p,id===0,id===2,id===3);b.owner=team;b.big=!!levels.wreck;
+ if(damage){cut(p,104,id===3?10:5);divot(p,144)}
  $('team').textContent=team?'Blue':'Red';
  $('team').setAttribute('aria-label',team?'Blue team. Switch to red':'Red team. Switch to blue');
  $('team').style.setProperty('--team',teams[team])
@@ -1850,7 +2271,7 @@ function setMaterial(){
 function refresh(note){
  levels=Object.fromEntries(catalogue.map((k,i)=>[k.id,ranks[i]]));
  setMaterial();
- if(id>2)hull=conceptHull(id,team,ranks);
+ if(id>3)hull=conceptHull(id,team,ranks);
  buttons.forEach((button,i)=>{
    const n=ranks[i],k=catalogue[i];
    gearIcon(button.firstChild,id,i,team);
@@ -1863,7 +2284,7 @@ function refresh(note){
 }
 $('team').onclick=()=>{team=1-team;refresh($('note').textContent)};
 $('base').onclick=()=>{ranks=catalogue.map(()=>0);refresh('Base equipment. Tap a part to add it, increase its rank or switch it off.')};
-$('full').onclick=()=>{ranks=catalogue.map(()=>1);refresh('All seven upgrades at rank I. Tap a part for its effect or try an opening build.')};
+$('full').onclick=()=>{ranks=catalogue.map(()=>1);refresh(id===3?'Watch the wall spider catch, aim and launch. Tap Damage to see Silk protect a gap.':'All seven upgrades at rank I. Tap a part for its effect or try an opening build.')};
 $('cut').onclick=()=>{
  damage=!damage;setMaterial();
  $('cut').textContent=damage?'Repair':'Damage';updateSpeed()
@@ -1873,37 +2294,45 @@ $('pause').onclick=()=>{paused=!paused;playback()};
 function updateSpeed(){
  const s=Number($('speed').value);
  $('value').textContent=s+' px/s';
- $('boomDepth').textContent=id===BOILER?'Mass '+p.count:id===2?'Deception':id?'Art study':!levels.boom?'Build 15':s<BOOM_SPEED?'Boom at 174 px/s':
+ $('boomDepth').textContent=id===BOILER?'Mass '+p.count:id===2?'Deception':id===3?'Control':id?'Art study':!levels.boom?'Build 19':s<BOOM_SPEED?'Boom at 174 px/s':
    'Boom depth '+(1+levels.boom+Number(s>=215)+Number(s>=256))+' px';
  render()
 }
 $('speed').oninput=updateSpeed;
 function render(){
- glitchTime=seconds;
+ glitchTime=mutedMotion.matches?0:seconds;
  const t=seconds,s=Number($('speed').value),a=(t%2),phase=Math.sin(t*2.3);
  pen.setTransform(12,0,0,12,0,0);pen.imageSmoothingEnabled=false;
  rect(0,0,112,58,'#050c19');
  for(let x=1;x<112;x+=5)for(let y=1;y<58;y+=5)rect(x,y,.22,.22,'#1d3b52');
  for(let y=4;y<58;y+=5)for(let x of [1,109])rect(x,y,1.7,.26,'#396579');
- if(id>2){conceptScene(id,team,ranks,t,hull,damage);return}
+ if(id===3){spiderPreview(p,b,t,damage);return}
+ if(id>3){conceptScene(id,team,ranks,t,hull,damage);return}
  p.v=levels.speed?Math.cos(t*2.3)*paddleSpeed(levels):0;
  p.spinFlash=levels.spin&&a>1.78 ? .18 : 0;p.spark=levels.charge&&a>1.78 ? .15 : 0;
  const period=PULSE_INTERVAL*DT,shot=Math.floor(a/period);
  p.burst=levels.rifle&&shot<PULSE_COUNT&&a%period<.04;
  const x=56+(levels.speed?phase*5:0);
  pen.save();
+ if(levels.scramble&&a<.36)scrambleRay(x,28,11,2,Math.floor(t*12));
  if(levels.drill)previewDrill(x,39,t,p.count);
  if(!team){pen.translate(0,90);pen.scale(1,-1)}
  paddleBody(p,x,45,id===2?GLITTER:id);pen.restore();
  if(p.burst){rect(x-1,33,2,5,colors.pulse);rect(x-.5,33,1,5,ivory)}
  b.x=56+phase*12;b.y=(b.big?14:18)+Math.sin(t*3)*1.5;b.speed=s;
+ if(id===2&&levels.spin)b.x+=Math.sin(t*8)*5;
+ b.guided=!!levels.string;
+ if(levels.phase){
+   b.x=56+30*Math.sin(t*2.3);b.y=17+Math.sin(t*4)*2;
+   if((b.x-56)*Math.sign(Math.cos(t*2.3))<-12)box(phaseDemo,2)
+ }
  b.spin=levels.spin ? .15 : 0;
- const angle=-.52+(levels.spin?phase*.34:0);b.vx=s*Math.cos(angle);b.vy=s*Math.sin(angle);
+ const angle=levels.phase?(Math.cos(t*2.3)<0?Math.PI:0):-.52+(levels.spin?phase*.34:0);b.vx=s*Math.cos(angle);b.vy=s*Math.sin(angle);
  for(let j=1;j<=10;j++){
    const k=20-j*2,dist=j*s/120,turn=angle-(levels.spin?j*.03:0);
    b.trail[k]=b.x-dist*Math.cos(turn);b.trail[k+1]=b.y-dist*Math.sin(turn)
  }
- puck(b,id===2?GLITTER:id,t)
+ puck(b,id===2?GLITTER:id,t,levels.phase?phaseDemo:null)
 }
 function animate(ms){
  if(!paused){seconds+=Math.min(.05,(ms-prev)/1000);render()}
