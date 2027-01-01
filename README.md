@@ -6,6 +6,8 @@ Review 68 UI screens or try the five pilot kits and 15 base gameplay previews. C
 
 Both GitHub workshops autosave notes in this browser. **Notes** opens the combined list. Tap a note to reopen its preview. Clearing the field removes that note. Export is optional. Clearing site data removes local notes.
 
+Already wrote notes on GitHub? Open [Bring over notes](https://fletchbomb.github.io/pong/import.html) in the same browser. Older tabs that only offer Export notes can transfer a Build 22 Markdown file. Review the text before saving a private copy. Existing feedback is preserved.
+
 The owner can start in the [private UI workshop](https://pong-with-lasers-studio.mischief-1394.chatgpt.site/) or [private pilot workshop](https://pong-with-lasers-studio.mischief-1394.chatgpt.site/workshop.html) for automatic sync. Sign in with the owner’s ChatGPT account. Wait for **Synced privately** before switching devices. Edits made without a connection retry when the workshop reconnects. Notes entered in the public version stay on that device.
 
 ## Tournament

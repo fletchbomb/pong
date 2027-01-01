@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Pong With Lasers · Bring over notes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f19;color:#e9effb;font:16px/1.48 system-ui,sans-serif;color-scheme:dark}main{max-width:580px;margin:0 auto;padding:7vh 20px 40px}
+strong,a{color:#7af4e8}strong{font-weight:900;font-style:italic}i{color:#ffca66}h1{font-size:clamp(30px,8vw,42px);line-height:1.06;letter-spacing:-.04em;margin:24px 0 14px}p,summary{color:#b9cfe1}a{display:inline-block;margin:10px 0}
+button,textarea{font:inherit;border-radius:8px;display:block;width:100%;padding:13px;border:0}button{background:#ffca66;color:#15151d;font-weight:700;cursor:pointer;margin:14px 0}
+details{margin-top:22px;padding:12px 0;border-top:1px solid #34516c}summary{cursor:pointer}input{max-width:100%;margin-top:10px}textarea{background:#121e32;min-height:100px;margin-top:12px}
+article{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #253951;padding:14px 0}b{display:block;color:#ffd284}
+[hidden]{display:none!important}#status{color:#78e4d1}button:disabled{opacity:.55}
+</style></head>
+<body><main>
+<strong>PONG <i>WITH LASERS</i></strong>
+<h1>Bring over notes</h1>
+<p id="help"></p>
+<p role="status" id="status"></p>
+<button id="action" hidden></button>
+<details id="fallback"><summary id="more"></summary>
+<p id="tip"></p>
+<textarea aria-label="Transfer text" id="transfer" hidden></textarea>
+<button id="copy" hidden>Copy notes</button>
+<button id="paste" hidden>Preview pasted notes</button>
+<a id="manual" hidden>Open private import</a>
+</details>
+<details id="legacy"><summary>Have a Build 22 notes file?</summary>
+<p>In your original tab, tap Export notes. Select Pong-UI-Notes.md here.</p>
+<input id="file" type="file" accept=".md,text/markdown,text/plain"></details>
+<a id="back">Open private UI workshop</a>
+<section id="preview"></section>
+</main><script>
+'use strict';
+const privateOrigin='https://pong-with-lasers-studio.mischief-1394.chatgpt.site';
+const publicOrigin='https://fletchbomb.github.io';
+const $=id=>document.getElementById(id);
+const hosted=location.origin===privateOrigin,root=privateOrigin+'/';
+const valid=r=>r&&typeof r.subject==='string'&&/^(ui|pilot)\/.{1,140}$/.test(r.subject)
+ &&typeof r.title==='string'&&r.title.length>0&&r.title.length<=140
+ &&typeof r.body==='string'&&r.body.trim()&&r.body.length<=8000;
+function fromMarkdown(text){
+ const chunks=text.replace(/\r/g,'').split(/^## \d+ \/ (.+?) \/ (.+)$/gm),items=[];
+ for(let i=1;i<chunks.length;i+=3){
+   const title=chunks[i+1],body=chunks[i+2].trim();
+   if(body)items.push({subject:'ui/'+chunks[i]+'/'+title,title,body})
+ }
+ return items
+}
+function drafts(storage){
+ const rows=[],prefix='pwl.notes.1.device.';
+ for(let i=0;i<storage.length;i++){
+   const key=storage.key(i);
+   if(!key?.startsWith(prefix))continue;
+   try{
+     const row=JSON.parse(storage.getItem(key));
+     if(valid(row)&&key===prefix+row.subject)rows.push({...row})
+   }catch{}
+ }
+ return rows
+}
+let rows=[],popup;
+const statusText=s=>$('status').textContent=s;
+function preview(input){
+ if(!Array.isArray(input))throw Error('Expected notes');
+ rows=input.filter(valid).map(({subject,title,body})=>({subject,title,body,rev:0}));
+ $('preview').replaceChildren();
+ for(const row of rows){
+   const item=document.createElement('article'),title=document.createElement('b');
+   title.textContent=row.title;item.append(title,row.body);$('preview').append(item)
+ }
+ $('action').hidden=!rows.length;$('action').disabled=false;
+ $('copy').hidden=hosted||!rows.length;
+ if(!hosted)$('transfer').value=JSON.stringify(rows);
+ $('action').textContent=hosted?'Save to private notebook':'Continue to private notebook';
+ statusText(rows.length?rows.length+' note'+(rows.length===1?'':'s')+' ready for review.':
+ 'No drafts found. Use the phone and browser where you wrote your notes.')
+}
+$('back').href=root;
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const items=fromMarkdown(await file.text());
+ if(!items.length){statusText('No Build 22 notes found in this file.');return}
+ preview(items)
+};
+if(!hosted){
+ $('help').textContent='This checks the GitHub workshops in this browser. Your original notes stay here. You can review them before saving a private copy.';
+ $('more').textContent='Having trouble opening the private notebook?';
+ $('tip').textContent='Copy the notes here, then paste them in the private import page.';
+ $('manual').hidden=false;$('manual').href=root+'import.html';
+ $('copy').onclick=async()=>{
+   try{await navigator.clipboard.writeText(JSON.stringify(rows));statusText('Copied. Open private import below.')}
+   catch{$('transfer').hidden=false;$('transfer').select();statusText('Copy the selected text.')}
+ };
+ try{preview(drafts(localStorage))}catch{statusText('This browser blocked storage. Check your original tab.')}
+ $('action').onclick=()=>{
+   popup=window.open(root+'import.html','_blank');
+   statusText('If the new tab asks you to paste notes, return here and use Copy notes below.');
+   $('fallback').open=true
+ };
+ window.addEventListener('message',event=>{
+   if(!popup||event.origin!==privateOrigin||event.source!==popup||event.data!=='pong-ready')return;
+   popup.postMessage({kind:'pong-drafts',rows},privateOrigin);popup=null
+ })
+}else{
+ $('help').textContent='Review the notes below. If a topic already has different feedback, the saved version stays intact and the incoming text is shown separately.';
+ $('more').textContent='Paste copied notes';
+ $('tip').textContent='Use Copy notes in the GitHub transfer page, then paste here.';
+ $('paste').hidden=$('transfer').hidden=false;
+ $('paste').onclick=()=>{
+   try{preview(JSON.parse($('transfer').value));$('fallback').open=false}
+   catch{statusText('Paste the complete transfer text.')}
+ };
+ if(window.opener){
+   window.addEventListener('message',event=>{
+     if(event.origin!==publicOrigin||event.source!==opener||event.data?.kind!=='pong-drafts'||rows.length)return;
+     preview(event.data.rows)
+   });
+   opener.postMessage('pong-ready',publicOrigin)
+ }else $('fallback').open=true;
+ $('action').onclick=async()=>{
+   $('action').disabled=true;
+   const todo=rows.slice(),left=[];let saved=0;
+   try{
+     while(todo.length){
+       const row=todo[0];
+       const result=await fetch('/api/notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
+       if(!result.ok&&result.status!==409)throw Error('Sync');
+       const data=await result.json();
+       if(data.row.body===row.body)saved++;else left.push(row);
+       todo.shift();statusText(saved+' saved privately')
+     }
+   }catch{}
+   preview([...left,...todo]);
+   statusText(saved+' saved privately.'+(left.length?' '+left.length+' already have a different version. The incoming text is below for comparison.':'')+
+      (todo.length?' Connection interrupted. Try saving again.':''));
+   $('action').hidden=!todo.length
+ }
+}
+</script></body></html>
