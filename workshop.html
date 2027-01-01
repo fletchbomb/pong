@@ -69,23 +69,86 @@ dt{color:var(--paper);font-weight:bold}dd{margin:0}
  aside{order:1}#ideas{order:2;margin-top:16px}
  dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:10px}
 }
+.notebar{display:flex;gap:10px;align-items:center;padding:9px 0;font:600 14px/1.3 system-ui,sans-serif}
+.notebar a,#privatePage,.notebar button,#conflict button{color:#73efea;cursor:pointer;text-decoration:none;min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+.notebar button,#conflict button{font:inherit;letter-spacing:normal;text-transform:none;background:#112439;border:1px solid #30465d;border-radius:7px;padding:8px 13px}
+#allNotes,#download{margin-left:auto;color:#ffd284;white-space:nowrap}
+#saveState{color:#a8bcd6;font-size:13px;margin-left:auto;text-align:right}
+#privatePage{font:600 14px/1.35 system-ui;display:flex;width:100%;padding:8px;background:#133039;border-radius:7px;margin-bottom:14px;text-align:center}
+.editor{margin:16px 0;color:#dbe5f2;font:500 15px/1.45 system-ui;min-width:0}
+.editor strong{color:#ffd284}
+.editor textarea{font:400 16px/1.45 system-ui;resize:vertical;display:block;border:1px solid #42607e;background:#050e1b;color:#fff;border-radius:8px;padding:12px;width:100%;margin:7px 0;min-height:98px;scroll-margin-block:80px}
+#syncState{color:#76e6ce;font-size:14px}
+#noteHint{color:#aebfd4;letter-spacing:0;text-transform:none;font:400 13px/1.4 system-ui}
+#conflict{color:#ffd284}#otherText{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+#notebook{width:min(600px,94vw);max-height:86dvh;max-width:none;padding:0 18px;background:#0b1524;border:1px solid #344d66;border-radius:14px;color:white}
+#notebook::backdrop{background:#030812dc}
+#notebook .notebar{position:sticky;top:0;background:#0b1524}
+#noteList{padding:8px 0 20px}
+#noteList a{display:block;padding:12px 0;color:#ffda90;border-top:1px solid #253b55;text-decoration:none}
+#noteList span{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#e1ecff;font:400 16px/1.5 system-ui;margin-top:6px}
+@media(max-width:560px){.notebar{gap:6px}.notebar button{padding:8px}#saveState{max-width:116px;font-size:12px}.notebar a{max-width:120px}}
+
+#syncTopic{display:block;margin:7px 0;font-size:14px;color:#79ece3}
+#syncTopic[hidden]{display:none}
+
+#mode{display:grid;grid-template-columns:1fr 1fr}
+#mode button{font:700 15px system-ui;text-transform:none;border-radius:7px}
+#mode button[aria-pressed=true]{color:#081826;background:#ffc667;border-color:#ffc667}
+#lessons{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);margin-bottom:14px}
+#lessons button{min-width:0;padding:7px 3px;text-transform:none;letter-spacing:0;font:600 14px system-ui}
+#lessons canvas{width:28px;margin:0 auto 4px}
+#lessons button[aria-pressed=true]{background:#13333b;border-color:#5ce8df}
+#timeline{display:flex;align-items:center;gap:10px;padding:10px}
+#scrub{flex:1;min-width:40px;accent-color:var(--aqua)}
+#lessonPicker{width:100%;margin:0 0 10px}
+#lessons{align-content:start}
+#lessons button{min-height:54px}
+header p{flex-shrink:0}
+#pilot{overflow-wrap:anywhere}
+
+#kitFocus{display:flex;align-items:center;gap:10px;margin-top:10px}
+select{background:#0d1a2b;color:#f8e7cf;border:1px solid #3c566b;border-radius:6px;font:16px system-ui;padding:9px;min-width:0;flex:1}
+.editor{margin-top:7px}
+#note{min-height:0}
+.layout>*{min-width:0}
+@media(max-width:740px){#lessons{grid-template-columns:repeat(3,1fr)}#lessons button{font-size:13px}#plan{min-height:0}header h1{font-size:32px}#controls{order:2}#ideas{order:3}.editor{order:1}#kitFocus{order:1}}
 </style></head>
 <body><main>
+<div class="notebar"><a id="switchPage"></a><span id="saveState"></span><button id="allNotes"></button></div>
+<a id="privatePage">Open private workshop for synced notes</a>
+<dialog id="notebook" aria-label="Workshop notes">
+ <div class="notebar"><button id="doneNotes">Close</button><button id="download">Export notes</button></div>
+ <div id="noteList"></div>
+</dialog>
+
+<nav id="mode" aria-label="Workshop"><button id="kits">Pilot kits</button><button id="basics">Base gameplay</button></nav>
 <nav id="pilots" aria-label="Pilot"></nav>
 <header><h1 id="pilot"></h1><p class="mono"><span id="style"></span><br><span id="status"></span></p></header>
-<p id="plan"></p>
+<select aria-label="Gameplay preview" id="lessonPicker" hidden></select><p id="plan"></p>
 <div class="layout"><figure><div class="stage">
 <div class="top"><h2 id="cost"></h2><span id="boomDepth" class="mono"></span></div>
 <canvas id="screen" width="1344" height="696" aria-label="Paddle and puck preview"></canvas>
 <footer id="speedbar"><label class="mono" for="speed">Puck speed</label><input id="speed" type="range" min="140" max="300" value="225"><output id="value" for="speed"></output></footer>
+<div id="timeline" hidden><button id="playback">Pause</button><input id="scrub" aria-label="Preview position" type="range" min="0" max="260" value="0"><button id="color">Blue</button></div>
 </div>
 <nav id="tools"><button id="base">Base</button><button id="full">Full kit</button><button id="team"></button><button id="cut">Damage</button><button id="pause">Pause</button></nav>
 <p id="note" aria-live="polite"></p>
+<div id="kitFocus"><label for="subject">Review</label><select id="subject"></select></div>
+
+<section class="editor">
+ <label for="notes">Notes · <strong id="noteTitle"></strong></label>
+ <textarea id="notes" maxlength="8000" placeholder="Keep, change or remove…"></textarea>
+ <div role="status" id="syncState"></div><small id="noteHint"></small> <a id="syncTopic">Open this preview privately</a>
+ <div id="conflict" hidden><p>Another edit was saved. Keep your text above or use this version.</p>
+ <blockquote id="otherText"></blockquote><button id="resolve">Keep my edit</button> <button id="useSaved">Use synced version</button></div>
+</section>
+
 <section id="ideas"><h2>Sample builds</h2><div id="routes"></div>
 <h2>After two wins</h2><p id="growth"></p>
 <h2>Counterplay</h2><p id="counter"></p></section>
-</figure><aside id="controls"></aside></div>
-<details><summary class="mono">Upgrades &amp; rank effects</summary><dl id="guide"></dl>
+</figure><div id="lessons" hidden></div><aside id="controls"></aside></div>
+<details id="effects"><summary class="mono">Upgrades &amp; rank effects</summary><dl id="guide"></dl>
 <p id="rules"></p></details>
 </main>
 <script>
@@ -2178,6 +2241,313 @@ function gleekPreview(p,b,t){
   if(s<1.6)puck(b,own?GLEEK:PONGBOT,t)
 }
 
+// Slowed demonstrations. All pickup icons, cuts, blast rings, pucks and beams
+// come from the game. Scrubbing recomputes the same frame without a simulation.
+const fundamentals=[
+ ['Pucks','serve','Serve & return','Cream is neutral. The first paddle to return the puck claims it. Watch the disk change color on contact.'],
+ ['Pucks','fast','Speed trails','Above 190 px/s, two short streaks follow the puck. Its outline stays the same.'],
+ ['Pucks','swerve','Swerve','The yellow curl gives this puck a repeating bend for the rest of its life. It keeps weaving even after picking up Mine or Fireball.'],
+ ['Pucks','mine','Mine','Four red corners mark the armed puck. Miss it and a blast expands 76 pixels in 0.65 seconds. With another puck in play, dodge the expanding ring.'],
+ ['Pucks','fireball','Fireball','The orange rim and flame warn of a hot puck. A direct hit takes a curved bite up to six rows deep, even on a return.'],
+ ['Pucks','split','Split','One puck becomes two, up to seven in play. A point continues until the last puck passes a goal or a paddle is destroyed.'],
+ ['Pucks','coin','Coin','Tournament only. A gold ring marks a paying puck. Missing it at your end earns two coins. It still scores if it is last.'],
+ ['Lasers','thin','Early laser','Fire from four charge bars to cut two columns. An early shot leaves your special weapon queued.'],
+ ['Lasers','laser','Full laser','At ten bars, the standard beam cuts six columns. Its solid strip shows the exact width of the hit.'],
+ ['Lasers','boost','Fatty','The gold lightning brick queues Fatty. At full charge the laser cuts a 22-column gap.'],
+ ['Paddle','repair','Repair','Missing metal welds back in green. Occupied pixels wait until a puck or rail clears the gap.'],
+ ['Paddle','guard','Guard','A gold tint protects intact metal from beams, Fireballs and blasts for 3.5 seconds. Existing holes stay open.'],
+ ['Paddle','grow','Grow','Each end extends by 12 pixels, up to 104 wide for this point. Damage stays where it was.'],
+ ['Paddle','gap','Pongbot hull','The standard paddle is 80 by 12 pixels. A cut that goes all the way through leaves a real gap.'],
+ ['Court','brick','Brick motion','Watch the shutters open, the plate rise and the icon sink away when a pickup expires.']
+];
+const fx=[];
+let lesson=null;
+function baseFrame(type,side,t){
+ const pad=paddle(side),x=56,y=46,hit=t>=1,after=Math.max(0,t-1);
+ const disk=(u,v,props={})=>puck({owner:side,x:u,y:v,vx:1,vy:0,...props},PONGBOT,t);
+ function beam(width,kind){
+   pen.save();pen.translate(-64,-323);
+   drawBeams({beams:[{x:120,w:width,side:1-side,kind,life:Math.floor(t*24)}],echoes:[]});
+   pen.restore()
+ }
+ function hull(){
+   for(let i=0;i<pad.heat.length;i++)pad.heat[i]*=clamp(1-after*1.6,0,1);
+   pen.save();
+   if(!side){pen.translate(0,2*y);pen.scale(1,-1)}
+   paddleBody(pad,x,y,PONGBOT);pen.restore()
+ }
+ const pickup=type==='coin'||type in weights;
+ if(type==='brick'){box({x,y:29,type:'split',born:0},t,clamp((t-1.9)/.64,0,1));return}
+ if(pickup){
+   if(!hit){box({x,y:16,type},t);disk(9+35*t,16)}
+   else if(after<.25)circle(x,16,7+after*40,colors[type],.8)
+ }
+ if(['laser','thin','boost'].includes(type)){
+   const w=type==='boost'?22:type==='laser'?BASE_WIDTH:2;
+   if(hit)cut(pad,120,w);
+   hull();if(hit&&after<.42)beam(w,type==='boost'?type:'');
+   return
+ }
+ if(['grow','repair','guard'].includes(type)){
+   cut(pad,102,10);pad.heat.fill(0);
+   if(hit){
+     if(type==='grow')grow(pad,[]);
+     if(type==='repair')weld(pad,[]);
+     if(type==='guard')pad.shield=3.5-after
+   }
+   hull();if(type==='guard'&&after>.65&&after<1.04)beam(6,'');
+   return
+ }
+ if(type==='mine'){
+   const age=after-.96;
+   if(age>=0){
+     blast(pad,72,BLAST*clamp(age/BLAST_TIME,0,1));
+     if(age<BLAST_TIME){
+       fx[0]={kind:'blast',x:8,y,color:'#ff932a',d:BLAST_TIME,left:BLAST_TIME-age};
+       drawFx();fx.length=0
+     }
+   }else if(hit)disk(44-37.5*after,16+after*35,{trait:'mine'});
+   hull();disk(83+12*Math.cos(t*3),18+8*Math.sin(t*3),{owner:1-side});return
+ }
+ if(type==='fireball'){
+   const d=after-.7;
+   if(d>=0)divot(pad,120);
+   hull();if(hit)disk(x+d*17,36-29*Math.abs(d),{trait:type,vx:17,vy:d<0?29:-29});return
+ }
+ if(type==='serve'||type==='gap'){
+   if(type==='gap')cut(pad,120,16);
+   hull();
+   if(type==='gap')disk(x,t*26);
+   else disk(56+14*(t-1),36-23*Math.abs(t-1),{owner:hit?side:-1});
+   return
+ }
+ if(type==='fast'){disk(56+45*Math.sin(t*4),29,{speed:220,vx:Math.cos(t*4)});return}
+ if(!hit)return;
+ if(type==='swerve'){
+   // A slowed flight across a rotated close-up. Integrate the same 16°
+   // heading oscillation as the match, reversing at the side rails.
+   let u=44,v=16,dir=-1;
+   const ball={speed:140};
+   for(let j=0;j<after*72;j++){
+     launch(ball,16*Math.sin(3*Math.PI*j*DT),dir);
+     u+=ball.vy*DT;v+=ball.vx*DT;
+     if(u<=6||u>=106)dir=-dir
+   }
+   disk(u,v);
+ }else if(type==='split'){
+   disk(44-22*after,16+17*after);disk(44+28*after,16+7*after)
+ }else if(type==='coin'){
+   disk(44-21*after,16+25*after,{coin:true})
+ }
+}
+
+// One editor per page. Store subjects independently so editing a pilot cannot
+// roll back the screen gallery. Only the owner-hosted edition has an account.
+function notebook(section,changed){
+ const el=id=>document.getElementById(id), field=el('notes'), status=el('syncState');
+ const user=document.documentElement.dataset?.reviewUser;
+ const prefix='pwl.notes.1.'+(user||'device')+'.';
+ const pages={ui:'ui-workshop.html',pilot:'workshop.html'};
+ const labels={ui:'UI',pilot:'Pilot'};
+ const records=new Map(),inFlight=new Set(),timers=new Map();
+ const local=typeof location!=='undefined'&&location.protocol==='file:';
+ const path=s=>local?(s==='ui'?'Pong-UI-Workshop.html':'Jett-Workshop.html'):pages[s];
+ let current='',title='',available=true,online=false,pulling=false;
+ const link=(s,key)=>path(s)+(key?'?review='+encodeURIComponent(key):'');
+ const entries=()=>[...records.values()].filter(r=>r.body.trim()||r.conflict).sort((a,b)=>b.updated-a.updated);
+ const pending=()=>[...records.values()].filter(r=>r.dirty);
+ const summary=el('notebook');
+ function remember(r){
+   records.set(r.subject,r);
+   try{localStorage.setItem(prefix+r.subject,JSON.stringify(r))}
+   catch{available=false}
+ }
+ function display(){
+   const warning=!available&&!user;
+   const state=!user?(warning?'Unable to save • export before closing':'Saved on this device only'):
+     pending().some(r=>r.conflict)?'Check Notes • conflicting edits':!online?
+      (available?'Waiting for sync • saved here':'Offline • export before closing'):
+      pending().length?'Syncing…':'Synced privately';
+   el('saveState').textContent=status.textContent=state;
+   el('allNotes').textContent='Notes · '+entries().length;
+   const r=records.get(current);
+   el('conflict').hidden=!r?.conflict;
+   if(r?.conflict)el('otherText').textContent=r.conflict.body||'(Cleared on another device)';
+   if(summary.open)showNotes();
+   changed?.(key=>!!records.get(section+'/'+key)?.body.trim());
+ }
+ function select(key,label){
+   current=section+'/'+key;title=label;
+   el('noteTitle').textContent=title;
+   el('syncTopic').hidden=!!user;
+   if(!user)el('syncTopic').href='https://pong-with-lasers-studio.mischief-1394.chatgpt.site/'+pages[section]+'?review='+encodeURIComponent(key);
+   field.value=records.get(current)?.body||'';
+   display()
+ }
+ function receive(row){
+   const prev=records.get(row.subject);
+   if(prev?.dirty||prev?.rev>=row.rev)return;
+   remember(row);
+   if(current===row.subject)field.value=row.body
+ }
+ async function request(options){
+   const res=await fetch('/api/notes',{cache:'no-store',...options});
+   if(!res.ok&&res.status!==409)throw Error('Unavailable');
+   const data=await res.json();
+   if(data.user!==user)throw Error('Session changed');
+   return data
+ }
+ async function pull(){
+   if(!user||pulling)return;
+   pulling=true;
+   try{
+     const {rows}=await request();
+     for(const r of rows)receive(r);
+     online=true
+   }catch{online=false}
+   finally{pulling=false;flush();display()}
+ }
+ function schedule(subject){
+   if(!user)return;
+   clearTimeout(timers.get(subject));
+   timers.set(subject,setTimeout(()=>send(subject),380))
+ }
+ async function send(subject){
+   const edit=records.get(subject);
+   if(!edit?.dirty||edit.conflict||inFlight.has(subject))return;
+   inFlight.add(subject);
+   try{
+     const {row,conflict}=await request({method:'POST',keepalive:true,
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({subject,title:edit.title,body:edit.body,rev:edit.rev})});
+     online=true;
+     const now=records.get(subject);
+     // A retry can meet its own previously accepted write. Typing during a
+     // request advances the revision but must never discard the newer text.
+     if(now.body===row.body)remember(row);
+     else if(!conflict||row.body===edit.body||row.body===now.base){
+       remember({...now,rev:row.rev,base:row.body});schedule(subject)
+     }else remember({...now,conflict:row})
+   }catch{online=false}
+   finally{inFlight.delete(subject);display()}
+ }
+ function flush(){if(user)for(const r of pending())send(r.subject)}
+ function input(value){
+   if(!current)return;
+   const old=records.get(current);
+   remember({subject:current,title,body:value,updated:Date.now(),rev:old?.rev||0,
+     dirty:!!user,base:old?.dirty?old.base:old?.body||'',conflict:old?.conflict});
+   display();schedule(current)
+ }
+ field.oninput=e=>input(e.target.value);
+ field.onblur=flush;
+ el('resolve').onclick=()=>{
+   const r=records.get(current),remote=r.conflict;
+   if(!remote)return;
+   remember(remote);input(r.body);flush()
+ };
+ el('useSaved').onclick=()=>{
+   const r=records.get(current).conflict;
+   if(!r)return;
+   remember(r);field.value=r.body;display()
+ };
+ function showNotes(){
+   const list=el('noteList');list.replaceChildren();
+   for(const r of entries()){
+     const a=document.createElement('a'),label=document.createElement('strong'),body=document.createElement('span');
+     const s=r.subject.split('/')[0];
+     a.href=link(s,r.subject.slice(s.length+1));
+     label.textContent=labels[s]+' / '+r.title+(r.conflict?' • Review both edits':'');
+     body.textContent=r.body;a.append(label,body);list.append(a)
+   }
+   if(!list.children.length)list.textContent='No notes yet. Open a screen or a gameplay preview to write one.';
+   if(!summary.open)summary.showModal()
+ }
+ el('allNotes').onclick=showNotes;
+ el('doneNotes').onclick=()=>summary.close();
+ el('download').onclick=()=>{
+   const output=['# Pong With Lasers • Workshop review'];
+   for(const r of entries())output.push('## '+labels[r.subject.split('/')[0]]+' / '+r.title,r.body,
+       ...(r.conflict?['Also saved on another device',r.conflict.body]:[]));
+   const a=document.createElement('a');a.download='Pong-Workshop-Notes.md';
+   a.href=URL.createObjectURL(new Blob([output.join('\n\n')+'\n'],{type:'text/markdown'}));a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ };
+ const other=section==='ui'?'pilot':'ui';
+ el('switchPage').href=path(other);el('switchPage').textContent=labels[other]+' workshop';
+ el('privatePage').hidden=!!user;
+ el('privatePage').href='https://pong-with-lasers-studio.mischief-1394.chatgpt.site/'+pages[section];
+ el('noteHint').textContent=user?'Both workshops share this private notebook.':'Local notes stay in this browser. Start in the private workshop to sync feedback.';
+ try{
+   for(let i=0;i<localStorage.length;i++){
+     const key=localStorage.key(i);
+     if(key?.startsWith(prefix)){
+       let r;try{r=JSON.parse(localStorage.getItem(key))}catch{continue}
+       if(r&&key===prefix+r.subject&&typeof r.body==='string')records.set(r.subject,r)
+     }
+   }
+ }catch{available=false}
+ if(typeof window!=='undefined'){
+   window.addEventListener('storage',e=>{
+     if(!e.key?.startsWith(prefix)||!e.newValue)return;
+     let row;try{row=JSON.parse(e.newValue)}catch{return}
+     if(row.dirty||records.get(row.subject)?.dirty||records.get(row.subject)?.rev>row.rev)return;
+     records.set(row.subject,row);if(row.subject===current)field.value=row.body;display()
+   });
+   if(user){
+     window.addEventListener('online',pull);
+     window.addEventListener('pageshow',pull);
+     window.addEventListener('pagehide',flush);
+     document.addEventListener('visibilitychange',()=>document.hidden?flush():pull());
+     setInterval(()=>{if(!document.hidden&&(!online||pending().some(r=>!r.conflict)))pull()},8000);
+     pull()
+   }
+ }
+ display();
+ return {select,requested:typeof location==='undefined'?null:new URLSearchParams(location.search).get('review'),
+   showNotes,records,flush,pull}
+}
+
+const book=notebook('pilot');
+const pilotKey=()=>builds[id].name+'/';
+let subjects;
+function focusKit(key){
+ $('subject').value=key;
+ book.select(pilotKey()+key,builds[id].name+' / '+subjects.get(key))
+}
+function inspectKit(key){
+ const part=catalogue.findIndex(k=>k.id===key);
+ const route=builds[id].routes.findIndex(([label])=>'build/'+label===key);
+ if(part>=0){
+   ranks=catalogue.map((_,i)=>Number(i===part));
+   if(id===4&&key==='catalyst')ranks[2]=1;
+   focusKit(key);refresh(builds[id].parts[part][1])
+ }else if(route>=0)$('routes').children[route].click();
+ else if(key==='base'||key==='full')$(key).click();
+ else if(key==='damage'){if(damage)focusKit(key);else $('cut').click()}
+}
+$('subject').onchange=()=>inspectKit($('subject').value);
+function mode(base){
+ for(const key of ['pilots','controls','ideas','kitFocus','effects','tools'])$(key).hidden=base;
+ for(const key of ['lessons','timeline','lessonPicker'])$(key).hidden=!base;
+ $('kits').setAttribute('aria-pressed',!base);$('basics').setAttribute('aria-pressed',base)
+}
+function loadLesson(index){
+ mode(true);lesson=fundamentals[index];$('lessonPicker').value=String(index);
+ const [category,type,name,info]=lesson;
+ document.documentElement.style.setProperty('--aqua','#56edfc');
+ $('pilot').textContent=name;$('style').textContent=category;$('status').textContent='Base gameplay';
+ $('cost').textContent='Pongbot 2000';$('boomDepth').textContent='Slow motion';
+ $('plan').textContent=info;$('speedbar').hidden=true;
+ $('note').textContent='Drag the timeline to inspect a single frame.';
+ Array.from($('lessons').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
+ book.select('base/'+type,'Base / '+name);
+ seconds=paused?1.45:.2;playback();render()
+}
+$('basics').onclick=()=>loadLesson(2);$('kits').onclick=()=>loadPilot(id);
+$('scrub').oninput=()=>{paused=true;seconds=Number($('scrub').value)/100;playback();render()};
+$('color').onclick=()=>{team=1-team;playback();render()};
+
 const phaseDemo={x:56,y:17,type:'boost'};
 const b={owner:1,ptr:0,trail:new Float32Array(20)},controls=$('controls');
 let levels={},paused=mutedMotion.matches,damage=false,seconds=.21,prev=0;
@@ -2187,7 +2557,7 @@ function make(tag,label,parent){
  const el=document.createElement(tag);el.textContent=label;parent.append(el);return el
 }
 function loadPilot(index){
- id=index;catalogue=id===4?gleekGear:id===3?spiderGear:id===2?glitterGear:id===BOILER?boilerGear:gear;
+ mode(false);lesson=null;id=index;catalogue=id===4?gleekGear:id===3?spiderGear:id===2?glitterGear:id===BOILER?boilerGear:gear;
  const spec=builds[id];
  document.documentElement.style.setProperty('--aqua',spec.accent);
  Array.from($('pilots').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===id));
@@ -2195,6 +2565,11 @@ function loadPilot(index){
  $('status').textContent='Tournament / '+spec.name;
  $('plan').textContent=spec.plan;$('counter').textContent=spec.counter;$('growth').textContent=spec.growth;
  $('speedbar').hidden=!!id;
+ $('subject').replaceChildren();
+ const targets=[['full','Full kit'],['base','Base kit'],['damage','Damage'],
+  ...spec.parts.map(([name],i)=>[catalogue[i].id,name]),...spec.routes.map(([label])=>['build/'+label,label])];
+ subjects=new Map(targets);
+ for(const [key,label] of targets)make('option',label,$('subject')).value=key;
  $('guide').replaceChildren();$('routes').replaceChildren();controls.replaceChildren();
  $('rules').textContent='Tournament prices per rank. This preview uses scripted motion. Passive upgrades share the same puck and hull.';
  buttons=spec.parts.map(([name,info],i)=>{
@@ -2208,14 +2583,14 @@ function loadPilot(index){
    make('dt',name+' · '+k.cost/10,$('guide'));make('dd',info,$('guide'));
    el.onclick=()=>{
      ranks[i]=(ranks[i]+1)%(k.max+1);
-     refresh(name+' · '+k.cost/10+' coins per rank. '+info)
+     focusKit(k.id);refresh(name+' · '+k.cost/10+' coins per rank. '+info)
    };
    return el
  });
  for(const [label,code,note] of spec.routes){
    const el=make('button',label,$('routes'));
    make('small',costOf(code)+' coins',el);
-   el.onclick=()=>{ranks=Array.from(code,Number);refresh(note)}
+   el.onclick=()=>{ranks=Array.from(code,Number);focusKit('build/'+label);refresh(note)}
  }
  damage=false;$('cut').textContent='Damage';$('full').click()
 }
@@ -2240,14 +2615,14 @@ function refresh(note){
  $('note').textContent=note;updateSpeed()
 }
 $('team').onclick=()=>{team=1-team;refresh($('note').textContent)};
-$('base').onclick=()=>{ranks=catalogue.map(()=>0);refresh('Base equipment. Tap a part to add it, increase its rank or switch it off.')};
-$('full').onclick=()=>{ranks=catalogue.map(()=>1);refresh(id===4?'Five upgrades equipped. Watch Catalyst consume the coating. Try Base to build your own kit.':id===3?'Watch the wall spider catch, aim and launch. Tap Damage to see Silk protect a gap.':'All seven upgrades at rank I. Tap a part for its effect or try a sample build.')};
+$('base').onclick=()=>{focusKit('base');ranks=catalogue.map(()=>0);refresh('Base equipment. Tap a part to add it, increase its rank or switch it off.')};
+$('full').onclick=()=>{focusKit('full');ranks=catalogue.map(()=>1);refresh(id===4?'Five upgrades equipped. Watch Catalyst consume the coating. Try Base to build your own kit.':id===3?'Watch the wall spider catch, aim and launch. Tap Damage to see Silk protect a gap.':'All seven upgrades at rank I. Tap a part for its effect or try a sample build.')};
 $('cut').onclick=()=>{
- damage=!damage;setMaterial();
+ damage=!damage;focusKit('damage');setMaterial();
  $('cut').textContent=damage?'Repair':'Damage';updateSpeed()
 };
-function playback(){$('pause').textContent=paused?'Play':'Pause'}
-$('pause').onclick=()=>{paused=!paused;playback()};
+function playback(){$('color').textContent=team?'Blue':'Red';$('playback').textContent=$('pause').textContent=paused?'Play':'Pause'}
+$('playback').onclick=$('pause').onclick=()=>{paused=!paused;playback()};
 function updateSpeed(){
  const s=Number($('speed').value);
  $('value').textContent=s+' px/s';
@@ -2263,6 +2638,10 @@ function render(){
  rect(0,0,112,58,'#050c19');
  for(let x=1;x<112;x+=5)for(let y=1;y<58;y+=5)rect(x,y,.22,.22,'#1d3b52');
  for(let y=4;y<58;y+=5)for(let x of [1,109])rect(x,y,1.7,.26,'#396579');
+ if(lesson){
+   const position=t%2.61;$('scrub').value=Math.round(position*100);
+   baseFrame(lesson[1],team,position);return
+ }
  if(id===3){spiderPreview(p,b,t,damage);return}
  if(id===4){gleekPreview(p,b,t);return}
  p.v=levels.speed?Math.cos(t*2.3)*paddleSpeed(levels):0;
@@ -2296,5 +2675,21 @@ function animate(ms){
  prev=ms;requestAnimationFrame(animate)
 }
 builds.forEach((spec,i)=>make('button',spec.name,$('pilots')).onclick=()=>loadPilot(i));
-loadPilot(0);playback();requestAnimationFrame(animate)
+$('lessonPicker').onchange=()=>loadLesson(+$('lessonPicker').value);
+fundamentals.forEach(([category,type,name],i)=>{
+ make('option',category+' / '+name,$('lessonPicker')).value=String(i);
+ const el=make('button','',$('lessons'));
+ if(colors[type]){
+   const iconCanvas=sheet(66,66);el.append(iconCanvas);
+   pen=iconCanvas.getContext('2d');pen.scale(3,3);box({x:11,y:11,type},1);pen=ctx
+ }
+ el.append(name);el.onclick=()=>{loadLesson(i);$('lessonPicker').scrollIntoView?.({block:'nearest'})}
+});
+const target=book.requested||'';
+const lessonIndex=fundamentals.findIndex(([,type])=>'base/'+type===target);
+const pilotIndex=builds.findIndex(spec=>target.startsWith(spec.name+'/'));
+loadPilot(Math.max(0,pilotIndex));
+if(lessonIndex>=0)loadLesson(lessonIndex);
+if(pilotIndex>=0)inspectKit(target.slice(pilotKey().length));
+playback();requestAnimationFrame(animate)
 </script></body></html>

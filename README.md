@@ -1,8 +1,12 @@
 # Pong With Lasers · Build 22
 
-[Play Build 22](https://fletchbomb.github.io/pong/?v=22) · [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=22) · [Pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=22)
+[Play Build 22](https://fletchbomb.github.io/pong/?v=22) · [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=23) · [Pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=23)
 
-Open the UI workshop on your phone to review 68 screens. Tap any screen for the full view, controls and notes. Export your notes before closing the page.
+Review 68 UI screens or try the five pilot kits and 15 base gameplay previews. Choose **Base gameplay** for Swerve, Mine, Split, Fireball, Coin, laser widths and paddle effects. Drag the timeline to inspect a frame.
+
+Both GitHub workshops autosave notes in this browser. **Notes** opens the combined list. Tap a note to reopen its preview. Clearing the field removes that note. Export is optional. Clearing site data removes local notes.
+
+The owner can start in the [private UI workshop](https://pong-with-lasers-studio.mischief-1394.chatgpt.site/) or [private pilot workshop](https://pong-with-lasers-studio.mischief-1394.chatgpt.site/workshop.html) for automatic sync. Sign in with the owner’s ChatGPT account. Wait for **Synced privately** before switching devices. Edits made without a connection retry when the workshop reconnects. Notes entered in the public version stay on that device.
 
 ## Tournament
 
@@ -73,9 +77,9 @@ Exhibition and Multiplayer keep the same rectangular metal for everyone. Cyan an
 
 ## Design review and pilot workshop
 
-Open the [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=22). The overview links to key screens. All and the section filters include every example. Select a screen and use the arrow keys or Next. Scroll long pilot files inside the enlarged phone. Export notes before closing. The embedded renderer uses simulated game states in an isolated frame and never connects to a peer or reads your game save.
+Open the [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=23). The overview links to key screens. All and the section filters include every example. Select a screen and use the arrow keys or Next. Scroll long pilot files inside the enlarged phone. Tap Note to jump to the editor. The embedded renderer uses simulated game states in an isolated frame and never connects to a peer or reads your game save.
 
-Open the [pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=22) to try individual ranks and example kits with scripted motion. Prices match tournament offers. The following tables list each cup’s parts.
+Open the [pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=23) to try individual ranks and example kits with scripted motion. Prices match tournament offers. The following tables list each cup’s parts.
 
 ## Gleek Run
 
