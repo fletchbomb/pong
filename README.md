@@ -1,8 +1,8 @@
-# Pong With Lasers · Build 22
+# Pong With Lasers · Build 24
 
-[Play Build 22](https://fletchbomb.github.io/pong/?v=22) · [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=23) · [Pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=23)
+[Play Build 24](https://fletchbomb.github.io/pong/?v=24) · [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=24) · [Pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=24)
 
-Review 68 UI screens or try the five pilot kits and 15 base gameplay previews. Choose **Base gameplay** for Swerve, Mine, Split, Fireball, Coin, laser widths and paddle effects. Drag the timeline to inspect a frame.
+Review 68 UI screens or try the five pilot kits and 15 base gameplay previews. Choose **Base gameplay** for Swerve, Mine, Split, Fireball, Coin, laser widths and paddle effects. Pick a part under **Review** to watch its demo. Drag the timeline in either mode to freeze a frame.
 
 Both GitHub workshops autosave notes in this browser. **Notes** opens the combined list. Tap a note to reopen its preview. Clearing the field removes that note. Export is optional. Clearing site data removes local notes.
 
@@ -12,14 +12,14 @@ The owner can start in the [private UI workshop](https://pong-with-lasers-studio
 
 ## Tournament
 
-Choose **Tournament → Start tutorial** on a new save. Both players are Pongbot 2000. You control cyan. Move and fire prompts appear on the court. Split and Repair arrive after the opening serve. Win three points, then beat Jett in a first-to-two duel to enter the Ignition Cup. If browser storage is unavailable, progress lasts for the current session.
+Choose **Tournament → Start tutorial** on a new save. Both players are Pongbot 2000. You control cyan. Move and fire prompts appear on the court. Split and Repair arrive after the opening serve. Win three points, then beat Jett in a first-to-two match to enter the Ignition Cup. If browser storage is unavailable, progress lasts for the current session.
 
 - **Five cups.** Win as Jett to unlock Boiler, then win each new pilot’s cup to unlock Glitter, Spider and Gleek in turn. Every cup has four first-to-two rivals and a first-to-three final. The crown identifies the boss. Each boss starts every point with Fatty and has its own upgrade kit.
 - **Starting build.** Receive one random rank for free. Catalyst stays in the shop because it requires an acid source. Start with zero coins. The roll is saved immediately. After each win before the final, the workshop offers three random parts. Buying a part installs one rank and locks the offer. Build shows your ranks. The first reroll is free. Extra rerolls cost two coins each.
-- **Route.** After the first duel, choose a Charm and which of two rivals to play next. The elite option starts every point with Fatty and pays two extra coins for a win. The other rival takes the third slot. After round two, a sponsor or backstage vendor offers a deal. The fourth rival guards the final. After beating them, keep your Charm or replace it.
+- **Route.** After the first match, choose a Charm and which of two rivals to play next. The elite option starts every point with Fatty and pays two extra coins for a win. The other rival takes the third slot. After round two, a sponsor or backstage vendor offers a deal. The fourth rival guards the final. After beating them, keep your Charm or replace it.
 - **Money.** A win pays four coins. Complete the objective and win for two more. The final awards a trophy for its objective and closes the wallet. In cups, each point starts with a gold brick. Its puck keeps ownership, spin, pilot effects and normal collisions. Miss it at your end for two coins. The last puck always scores. A Split copy inherits pilot upgrades but does not duplicate the coin payout.
-- **Trophy Shelf.** Finish a duel for one trophy, plus one per point won, one for a successful bonus objective and one for a cup win. Losses count. Four Charms start unlocked. Every five trophies adds one more to the shared reward pool up to 65. Tournament victories alone unlock the next pilot.
-- **Continue.** Your wallet, equipment, one passive Charm and unused weapons travel with you. Losing or forfeiting ends the run. Closing the page saves the last shop or reward choice. An interrupted duel restarts from its pre-duel screen with the same seed. Use Retire to abandon a saved run. Trophies and cleared cups persist.
+- **Trophy Shelf.** Finish a match for one trophy, plus one per point won, one for a successful bonus objective and one for a cup win. Losses count. Four Charms start unlocked. Every five trophies adds one more to the shared reward pool up to 65. Tournament victories alone unlock the next pilot.
+- **Continue.** Your wallet, equipment, one passive Charm and unused weapons travel with you. Losing or forfeiting ends the run. Closing the page saves the last shop or reward choice. An interrupted match restarts from its pre-match screen with the same seed. Use Retire to abandon a saved run. Trophies and cleared cups persist.
 
 ### Charms
 
@@ -49,15 +49,15 @@ Open Trophy Shelf to read every effect. Tap your portrait during a match to insp
 
 Drag below the center line to aim. Tap above it to shoot the logo from the paddle’s current position. The molten cuts weld back together. On a keyboard use the arrows and Space. Enter opens the exhibition picker.
 
-**Trophy Shelf** opens your permanent collection. The cup menu only handles qualification, cup choice and the active run.
+Tap the bottom-left portrait, then **Trophy Shelf** below the pilot list to open your permanent collection. The cup menu only handles qualification, cup choice and the active run.
 
-**Play**, **Multiplayer** and the private invite flow offer all six pilots. Tap the portrait to start the exhibition, search for a player or enter the private room. On a keyboard use the arrows and Enter. Back cancels the selection. Rematches keep the same pilots.
+**Quick Play**, **Multiplayer** and the private invite flow offer all six pilots. Tap the portrait to start the exhibition, search for a player or enter the private room. On a keyboard use the arrows and Enter. Back cancels the selection. Rematches keep the same pilots.
 
 Tap the bottom-left portrait to open **Pilot Files**. Examining a pilot selects them for the title and focuses the same pilot in Exhibition and Multiplayer. Starting a quick match also remembers the choice. Cup and qualifier pilots are separate.
 
-During play, tap your portrait to pause and see **Current Build**. Only your purchased upgrades appear, with their ranks and rules. Back resumes play. If you opened Current Build while paused, Back returns to Pause. In every mode **Forfeit** sits under Resume. Forfeiting a solo duel ends the run.
+During play, tap your portrait to pause and see **Current Build**. Only your purchased upgrades appear, with their ranks and rules. Back resumes play. If you opened Current Build while paused, Back returns to Pause. In every mode **Forfeit** sits under Resume. Forfeiting a solo match ends the run.
 
-**Pongbot 2000** has a standard paddle and base laser. He has no shop upgrades or innate abilities. Every normal brick works, including Repair, Guard, Grow and queued laser pickups. Each point restores both paddles. Choose **Play** then **Pongbot 2000** to face Jett. For a stock mirror match, both players can choose him in Multiplayer.
+**Pongbot 2000** has a standard paddle and base laser. He has no shop upgrades or innate abilities. Every normal brick works, including Repair, Guard, Grow and queued laser pickups. Each point restores both paddles. Choose **Quick Play** then **Pongbot 2000** to face Jett. For a stock mirror match, both players can choose him in Multiplayer.
 
 The opening sting plays once per page load, on the first interaction if autoplay is blocked. The Sound button on the pause menu mutes it. Reduce Motion in device settings simplifies score celebrations.
 
@@ -73,15 +73,15 @@ You control cyan at the bottom. Drag below the center line to move. Tap above it
 
 ## Jett’s racing wing
 
-Jett has a painted lightning bolt, a straight contact rail and a swept underside. In solo runs, Jett’s center is 12 pixels deep and the tips are only five. A Fireball can open a playable gap through a wing in one hit. Catch it near the center if you can. Repair restores the original profile. Grow adds 12 shallow columns at each end and preserves existing cuts.
+Jett has a charging lightning bolt (yellow for laser, pink for Pulse Rifle), a straight contact rail and a swept underside. In solo runs, Jett’s center is 12 pixels deep and the tips are only five. A Fireball can open a playable gap through a wing in one hit. Catch it near the center if you can. Repair restores the original profile. Grow adds 12 shallow columns at each end and preserves existing cuts.
 
-Exhibition and Multiplayer keep the same rectangular metal for everyone. Cyan and orange disks show possession. The neutral serve is cream. A gold ring marks a Coin Puck. Speed streaks appear on fast flights. Glitter flashes at brick contact. Boiler shows a bright center target when Rivets or Wrecking Ball is equipped.
+Exhibition and Multiplayer keep the same rectangular metal for everyone. Cyan and orange disks show possession. The neutral serve is cream. A pixel coin replaces the disk on a Coin Puck. Speed streaks appear on fast flights. Glitter flashes at brick contact. Boiler shows a bright center target when Rivets or Wrecking Ball is equipped.
 
 ## Design review and pilot workshop
 
-Open the [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=23). The overview links to key screens. All and the section filters include every example. Select a screen and use the arrow keys or Next. Scroll long pilot files inside the enlarged phone. Tap Note to jump to the editor. The embedded renderer uses simulated game states in an isolated frame and never connects to a peer or reads your game save.
+Open the [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=24). The overview links to key screens. All and the section filters include every example. Select a screen and use the arrow keys or Next. Scroll long pilot files inside the enlarged phone. Tap Note to jump to the editor. The embedded renderer uses simulated game states in an isolated frame and never connects to a peer or reads your game save.
 
-Open the [pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=23) to try individual ranks and example kits with scripted motion. Prices match tournament offers. The following tables list each cup’s parts.
+Open the [pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=24) to try individual ranks and example kits with scripted motion. Prices match tournament offers. The following tables list each cup’s parts.
 
 ## Gleek Run
 
@@ -161,9 +161,9 @@ Puck upgrades apply when Jett returns a puck. Split copies inherit its upgrades.
 
 ## Other modes
 
-**Play** plays to five against the CPU. **Multiplayer** plays to five against another person. On two devices, open the same link and press Multiplayer and choose a pilot. Stay on the page. The queue is public and pairs the next two available browsers. After a three-second countdown, both players see themselves in cyan and the opponent in orange.
+**Quick Play** plays to five against the CPU. **Multiplayer** plays to five against another person. On two devices, open the same link and press Multiplayer and choose a pilot. Stay on the page. The queue is public and pairs the next two available browsers. After a three-second countdown, both players see themselves in cyan and the opponent in orange.
 
-Both players need Build 22. The public queue and invite rooms have a new prefix to keep peers with different brick pools apart.
+Build 24 retains Build 22’s multiplayer rules and room IDs. The public queue and invite rooms use the Build 22 prefix to keep peers with different brick pools apart.
 
 The **paper plane** beside Multiplayer opens the private match picker. Choose a pilot to create a room. Choose Share or Copy Link, send the link to one friend and keep the game open. Your friend taps Join Match and chooses a pilot. Anyone with the link can claim the second seat until someone joins or you cancel. A closed link never sends guests to public matchmaking.
 
@@ -177,7 +177,7 @@ The **paper plane** beside Multiplayer opens the private match picker. Choose a 
 | Guard | Shield against beams, fire and mines for 3.5 seconds. Holes stay open. |
 | Grow | Extend by 12 pixels per end for this point, up to 104 wide. |
 | Split | Add one puck, up to seven. |
-| Coin | Cups only. The puck picks up a gold ring. Missing it at your end pays two coins and still counts as a miss. |
+| Coin | Cups only. The puck turns into a gold coin. Missing it at your end pays two coins and still counts as a miss. |
 | Mine | On a miss, a blast expands to 76 pixels over 0.65 seconds. Dodge it while other pucks remain. |
 | Fireball | The puck burns either paddle on contact. One hit can open a gap through Jett’s shallow tips in Jett Run. Two aligned hits cut through 12 rows. A third widens the gap. |
 | Swerve | Curve for the lifetime of this puck, including when it becomes a Mine or Fireball. |
