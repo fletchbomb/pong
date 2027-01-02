@@ -1,8 +1,8 @@
-# Pong With Lasers · Build 26
+# Pong With Lasers · Build 27
 
-[Play Build 26](https://fletchbomb.github.io/pong/?v=26) · [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=26) · [Pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=26)
+[Play Build 27](https://fletchbomb.github.io/pong/?v=27) · [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=27) · [Pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=27)
 
-[Compare 16 UI concepts](https://fletchbomb.github.io/pong/directions.html?v=26) by screen or direction.
+[Compare 16 UI concepts](https://fletchbomb.github.io/pong/directions.html?v=27) by screen or direction.
 
 Review 71 UI screens or try the five pilot kits and 15 base gameplay previews. Choose **Base gameplay** for Swerve, Mine, Split, Fireball, Coin, laser widths and paddle effects. Pick a part under **Review** to watch its demo. Drag the timeline in either mode to freeze a frame.
 
@@ -87,9 +87,9 @@ Quick Play and multiplayer both use pilot hulls. Cyan and orange disks show poss
 
 ## Design review and pilot workshop
 
-Open the [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=26). The overview links to key screens. All and the section filters include every example. Select a screen and use the arrow keys or Next. Scroll long pilot files inside the enlarged phone. Tap Note to jump to the editor. The embedded renderer uses simulated game states in an isolated frame and never connects to a peer or reads your game save.
+Open the [UI workshop](https://fletchbomb.github.io/pong/ui-workshop.html?v=27). The overview links to key screens. All and the section filters include every example. Select a screen and use the arrow keys or Next. Scroll long pilot files inside the enlarged phone. Tap Note to jump to the editor. The embedded renderer uses simulated game states in an isolated frame and never connects to a peer or reads your game save.
 
-Open the [pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=26) to try individual ranks and example kits with scripted motion. Prices match tournament offers. The following tables list each cup’s parts.
+Open the [pilot workshop](https://fletchbomb.github.io/pong/workshop.html?v=27) to try individual ranks and example kits with scripted motion. Prices match tournament offers. The following tables list each cup’s parts.
 
 ## Gleek Run
 
@@ -130,7 +130,7 @@ Glitter’s striking edge stays flat. The stepped back edge determines how much 
 | Phantom | 6 | 3 | A translucent paddle follows your movement at midcourt. It appears after 12, 10 or 8 seconds of live play, returns one incoming puck and recharges. Lasers pass through. |
 | Side Door | 7 | 1 | Move through either rail. The part that crosses comes out the other side, with damage intact. |
 | Glitch Spin | 4 | 2 | Swipe as you return the puck. It bends toward your swipe, then weaves from side to side. Faster swipes and higher ranks increase the bend. |
-| Scrambler | 6 | 1 | Replaces your standard laser. Cut two columns at full charge or one early. The first hit shuffles enemy damage once. Guard blocks it. Queued weapons fire first at full charge. |
+| Scrambler | 6 | 1 | Replaces your standard laser. Cut two columns at full charge or one early. The first hit moves whole gaps and dents once. Each keeps its size. A section stays put if moving it would trap a puck or it has no matching space. Guard blocks it. Queued weapons fire first at full charge. |
 | Marionette | 5 | 3 | Move to steer the last puck you returned. Higher ranks pull harder. The next wall or paddle contact or ordinary brick bounce breaks control. Returning another puck transfers control to it. |
 | Trap Door | 4 | 3 | Each side-wall hit has a 25%, 33% or 50% chance to send your puck through the opposite rail. |
 | Phase | 3 | 1 | Every return, including Phantom saves, travels through all bricks. Each brick breaks and applies its effect without a bounce. Marionette keeps steering through them. |
@@ -171,7 +171,7 @@ Puck upgrades apply when Jett returns a puck. Split copies inherit its upgrades.
 
 **Quick Play** plays to five against the CPU. **Multiplayer** plays to five against another person. On two devices, open the same link and press Multiplayer and choose a pilot. Stay on the page. The queue is public and pairs the next two available browsers. After a three-second countdown, both players see themselves in cyan and the opponent in orange.
 
-Build 26 has separate rooms. Both players need the update. Pick a pilot to equip four parts worth 21 coins. The kit stays the same on rematch. Tap your portrait during play to inspect it. No shop, saved build or Charm carries over.
+Build 27 has separate rooms. Both players need the update. Pick a pilot to equip four parts worth 21 coins. The kit stays the same on rematch. Tap your portrait during play to inspect it. No shop, saved build or Charm carries over.
 
 | Pilot | Automatic multiplayer parts |
 |---|---|
@@ -195,7 +195,7 @@ The **paper plane** beside Multiplayer opens the private match picker. Choose a 
 | Grow | Extend by 12 pixels per end for this point, up to 104 wide. |
 | Split | Add one puck, up to seven. |
 | Coin | Cups only. The puck turns into a gold coin. Missing it at your end pays two coins and still counts as a miss. |
-| Mine | On a miss, a blast expands to 76 pixels over 0.65 seconds. Dodge it while other pucks remain. |
+| Mine | Red spikes, dark center and a white spark. On a miss, a blast expands to 76 pixels over 0.65 seconds. Dodge it while other pucks remain. |
 | Fireball | The puck burns either paddle on contact. One hit can open a gap through Jett’s shallow tips in Jett Run. Two aligned hits cut through 12 rows. A third widens the gap. |
 | Swerve | Curve for the lifetime of this puck, including when it becomes a Mine or Fireball. |
 | Fatty | Cut a 22-column channel. |
