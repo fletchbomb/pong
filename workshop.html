@@ -379,37 +379,69 @@ function metalAt(p,x){
   return false;
 }
 
-// Rotate existing damage in equal-depth columns. Never fill a hollow wing,
-// restore metal under a puck, or move the target past the rails.
+// A cut or dent travels as a whole. Keep adjacent damaged columns together,
+// even where the original hull steps down. The tallest hull is 15 pixels.
 function scramble(p,balls,random){
   if(p.shield||!p.count||p.count===p.capacity)return false;
-  const groups=new Map(),w=p.width;
+  const w=p.width,profile=new Uint16Array(w),occupied=new Uint8Array(w);
+  const chunks=[],source=Int16Array.from({length:w},(_,u)=>u);
   for(let u=0;u<w;u++){
-    const x=p.x-w/2+u;
-    if(x<12-EPS||x+1>228+EPS)continue;
-    let depth=0,clear=true;
-    for(let i=u;i<p.cells.length;i+=w){
+    let blocked=false;
+    for(let i=u,y=0;i<p.cells.length;i+=w,y++){
       if(p.shape&&!p.shape[i])continue;
-      depth++;
-      if(!p.cells[i]&&!clearToWeld(p,i,balls)){clear=false;break}
+      profile[u]|=1<<y;
+      if(!p.cells[i]){
+        occupied[u]=1;
+        if(!clearToWeld(p,i,balls))blocked=true
+      }
     }
-    if(!clear)continue;
-    if(!groups.has(depth))groups.set(depth,[]);
-    groups.get(depth).push(u)
+    if(!occupied[u])continue;
+    if(!occupied[u-1])chunks.push({start:u,len:0,pinned:false});
+    const chunk=chunks[chunks.length-1];
+    chunk.len++;if(blocked)chunk.pinned=true
   }
-  const cells=p.cells.slice(),heat=p.heat.slice(),waiting=p.waiting.slice();
+  // Place wide cuts first. Keep at least one good column between cuts.
+  // On tapered wings a mirrored placement can be the only matching slot.
   let changed=false;
-  for(const group of groups.values()){
-    if(group.length<2)continue;
-    const shift=1+Math.floor(random()*(group.length-1));
-    for(let j=0;j<group.length;j++)for(let y=0;y<p.rows;y++){
-      const to=y*w+group[j],from=y*w+group[(j+shift)%group.length];
-      if(cells[to]!==cells[from])changed=true;
-      p.cells[to]=cells[from];p.heat[to]=heat[from];p.waiting[to]=waiting[from]
+  chunks.sort((a,b)=>b.len-a.len);
+  for(const {start,len,pinned} of chunks){
+    if(pinned)continue;
+    occupied.fill(0,start,start+len);
+    const choices=[],slides=[];
+    for(let x=0;x+len<=w;x++){
+      if(x===start||occupied[x-1]||occupied[x+len])continue;
+      let forward=true,reverse=true;
+      for(let j=0;j<len&&(forward||reverse);j++){
+        const u=x+j;
+        if(occupied[u]){forward=reverse=false;break}
+        if(profile[u]!==profile[start+j])forward=false;
+        if(profile[u]!==profile[start+len-1-j])reverse=false
+      }
+      if(forward||reverse){
+        const list=Math.abs(x-start)>=len?choices:slides;
+        list.push({x,reverse:!forward})
+      }
+    }
+    const options=choices.length?choices:slides;
+    if(!options.length){occupied.fill(1,start,start+len);continue}
+    const {x,reverse}=options[Math.floor(random()*options.length)];
+    source.fill(-1,start,start+len);
+    for(let j=0;j<len;j++)source[x+j]=start+(reverse?len-1-j:j);
+    occupied.fill(1,x,x+len);changed=true
+  }
+  if(!changed)return false;
+  // Read from the original grid so an overlapping slide cannot copy itself.
+  for(const grid of [p.cells,p.waiting,p.heat]){
+    const before=grid.slice();
+    for(let u=0;u<w;u++)if(source[u]!==u){
+      for(let i=u;i<grid.length;i+=w){
+        if(source[u]>=0)grid[i]=before[i-u+source[u]];
+        else grid[i]=grid===p.cells?(p.shape?.[i]??1):0
+      }
     }
   }
-  if(changed){extent(p);p.dirty=true}
-  return changed
+  extent(p);p.dirty=true;
+  return true
 }
 
 // No shop state is shared with a quick match or a network peer.
@@ -437,7 +469,7 @@ const glitterGear=[
   {id:'phantom',name:'Phantom',cost:60,max:3,info:['Midcourt ghost','saves one puck.']},
   {id:'door',name:'Side Door',cost:70,max:1,info:['Wrap around','both rails.']},
   {id:'spin',name:'Glitch Spin',cost:40,max:2,info:['Swipe to make','returns zigzag.']},
-  {id:'scramble',name:'Scrambler',cost:60,max:1,info:['Thin laser mixes','enemy damage.']},
+  {id:'scramble',name:'Scrambler',cost:60,max:1,info:['Thin laser moves','whole gaps.']},
   {id:'string',name:'Marionette',cost:50,max:3,info:['Steer your last','return by moving.']},
   {id:'trap',name:'Trap Door',cost:40,max:3,info:['25 / 33 / 50%','wall wrap.']},
   {id:'phase',name:'Phase',cost:30,max:1,info:['Take pickups.','No bounce.']}
@@ -2189,11 +2221,34 @@ function gravityDust(b,x,y,t,glitter){
     if(glitter&&u>.35&&u<.6){rect(a-1,v,3,.6,ink);rect(a,v-1,.6,3,ink)}
   }
 }
+// Original Build 04 mine. Scale the same sprite for a Wrecking Ball.
+function minePuck(b,x,y,r){
+  const c='#ff5234',scale=r/4;
+  if(b.trail&&!mutedMotion.matches){
+    for(let i=9;i>=1;i-=2){
+      const j=(b.ptr+20-i*2)%20;
+      pen.globalAlpha=(10-i)*.055;
+      rect(b.trail[j]-1,b.trail[j+1]-1,3-i*.21,3-i*.21,c)
+    }
+    pen.globalAlpha=1
+  }
+  glow(b.x,b.y,12*scale,c,.23);
+  if(b.highlight>0)circle(x,y,r+2+13*b.highlight,c);
+  pen.save();pen.translate(x,y);pen.scale(scale,scale);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    rect(5*Math.cos(a)-1,5*Math.sin(a)-1,2,2,c)
+  }
+  rect(-4,-2.5,8,5,c);rect(-2.5,-4,5,8,c);rect(-3.4,-3.4,6.8,6.8,c);
+  rect(-2.7,-2.7,5.4,5.4,'#1c0e17');rect(-1,-1,2,2,ivory);
+  pen.restore()
+}
 function puck(b,pilot,time,crossing){
   const x=Math.round(b.x*3)/3,y=Math.round(b.y*3)/3;
   const team=b.owner===1?'#16eaff':b.owner===0?'#ff8138':ivory;
   const hot=b.trait==='fireball',mine=b.trait==='mine',m=b.mods||{};
   const r=b.big?8:4,t=mutedMotion.matches?0:time;
+  if(mine&&!b.coin){minePuck(b,x,y,r);return}
   const d=Math.hypot(b.vx,b.vy)||1,dx=b.vx/d,dy=b.vy/d;
   if(!mutedMotion.matches&&b.spin&&b.trail){
     for(let i=9;i>=1;i-=2){
@@ -2256,12 +2311,7 @@ function puck(b,pilot,time,crossing){
       rect(x-w,y+i,w*2,1,team)
     }
   }else{disk(r+.45,'#081427');disk(r-.25,team)}
-  if(mine){
-    for(let i=0;i<8;i++){
-      const a=i*Math.PI/4,u=Math.cos(a),v=Math.sin(a);
-      polygon(team,x+u*r-v*1.5,y+v*r+u*1.5,x+u*(r+3),y+v*(r+3),x+u*r+v*1.5,y+v*r-u*1.5)
-    }
-  }else if(hot){
+  if(hot){
     disk(r-1,ivory);rect(x-2,y-2,4,4,'#fff275')
   }else if(b.swirl||b.spin&&pilot===GLITTER){
     const glitch=!b.swirl;
@@ -2479,7 +2529,7 @@ const builds=[
    ['Phantom','A ghost follows you at midcourt after 12 / 10 / 8 seconds. It returns one incoming puck, then recharges. Lasers pass through.'],
    ['Side Door','Slide through either rail to wrap around the court. Both ends share the same damage.'],
    ['Glitch Spin','Swipe just before contact to make the puck weave. It bends toward your swipe first. Rank II increases the bend.'],
-   ['Scrambler','Replaces your laser. A hit cuts two columns at full charge or one early, then shuffles enemy damage. Guard blocks it. Full charge fires queued weapons first.'],
+   ['Scrambler','Replaces your laser. A hit cuts two columns at full charge or one early, then moves each gap or dent in one piece. Guard blocks it. Full charge fires queued weapons first.'],
    ['Marionette','Move to steer your last return. Glitch Spin weaves around your aim. Higher ranks pull harder. A bounce or a new return ends control.'],
    ['Trap Door','Each wall hit has a 25 / 33 / 50% chance to exit the opposite rail instead of bouncing.'],
    ['Phase','Collect every brick you cross without bouncing. Marionette keeps steering through them.']]},
@@ -2670,9 +2720,15 @@ function equipmentPreview(p,b,t,id,key){
     if(Math.abs(s-1)<.32)glitchGates(21,19,4,108)
   }else if(key==='scramble'){
     const hit=s>=.8;
+    // Replay the same two cuts and one new beam at every scrub position.
+    const target=paddle(1-team);
+    cut(target,99,14);cut(target,146,6);
+    if(hit){
+      cut(target,120,2);
+      scramble(target,[],()=>.3)
+    }
     for(let i=16;i<96;i++){
-      const gap=hit?(i>31&&i<38||i>70&&i<76||i===49||i===50):(i>37&&i<44||i>60&&i<66);
-      if(gap)continue;
+      if(!target.cells[i-16])continue;
       rect(i,3,1,9,'#425974');rect(i,5,1,2,'#809ab8');rect(i,11,1,1,teams[1-team])
     }
     if(hit&&s<1)scrambleRay(x,3,36,2,Math.floor(t*17));
@@ -2704,7 +2760,7 @@ const fundamentals=[
  ['Pucks','serve','Serve & return','Cream is neutral. The first paddle to return the puck claims it. Watch the disk change color on contact.'],
  ['Pucks','fast','Speed trails','Above 190 px/s, two short streaks follow the puck. Its outline stays the same.'],
  ['Pucks','swerve','Swerve','The spinning spiral gives this puck a repeating bend for the rest of its life. It keeps weaving even after picking up Mine or Fireball.'],
- ['Pucks','mine','Mine','Spikes mark your team’s mine. Miss it and a blast expands 76 pixels in 0.65 seconds. With another puck in play, dodge the expanding ring.'],
+ ['Pucks','mine','Mine','The red mine has a white center. Miss it and a blast expands 76 pixels in 0.65 seconds. With another puck in play, dodge the expanding ring.'],
  ['Pucks','fireball','Fireball','The hot core and flame warn of a hot puck. A direct hit takes a curved bite up to six rows deep, even on a return.'],
  ['Pucks','split','Split','One puck becomes two, up to seven in play. A point continues until the last puck passes a goal or a paddle is destroyed.'],
  ['Pucks','coin','Coin','Tournament only. A gold coin replaces the puck. Missing it at your end earns two coins. It still scores if it is last.'],
@@ -3086,7 +3142,7 @@ $('playback').onclick=$('pause').onclick=()=>{paused=!paused;playback()};
 function updateSpeed(){
  const s=Number($('speed').value);
  $('value').textContent=s+' px/s';
- $('boomDepth').textContent=id===BOILER?'Mass '+p.count:id===2?'Deception':id===3?'Control':id?'Corrosion':!levels.boom?'Build 26':s<BOOM_SPEED?'Boom at 174 px/s':
+ $('boomDepth').textContent=id===BOILER?'Mass '+p.count:id===2?'Deception':id===3?'Control':id?'Corrosion':!levels.boom?'Build 27':s<BOOM_SPEED?'Boom at 174 px/s':
    'Boom depth '+(1+levels.boom+Number(s>=215)+Number(s>=256))+' px';
  render()
 }
